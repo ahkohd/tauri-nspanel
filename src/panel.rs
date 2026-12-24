@@ -106,6 +106,47 @@ fn install_window_level_method(class: &objc2::runtime::AnyClass) -> bool {
     }
 }
 
+/// Change a window's class while its content view is detached, returning the previous class.
+///
+/// `WKWebView` observes its window with KVO, which works by swapping the window's class for a
+/// generated subclass. After that class is replaced, Foundation no longer finds the registrations,
+/// so it raises an exception when WebKit later stops observing, such as when a video enters
+/// fullscreen. Detaching the content view first lets WebKit remove its observers, and reattaching
+/// it registers them again.
+#[doc(hidden)]
+pub fn set_window_class(
+    window: &objc2_app_kit::NSWindow,
+    class: &objc2::runtime::AnyClass,
+) -> *const objc2::runtime::AnyClass {
+    let content_view = window.contentView();
+    // Detaching the content view also resets the first responder.
+    let first_responder = window
+        .firstResponder()
+        .and_then(|responder| responder.downcast::<objc2_app_kit::NSView>().ok())
+        .filter(|view| {
+            content_view
+                .as_ref()
+                .is_some_and(|content_view| view.isDescendantOf(content_view))
+        });
+
+    window.setContentView(None);
+
+    // SAFETY: Callers only switch between Tauri's window class and an `NSPanel` subclass.
+    let previous_class = unsafe {
+        objc2::ffi::object_setClass(
+            window as *const objc2_app_kit::NSWindow as *mut objc2::runtime::AnyObject,
+            class,
+        )
+    };
+
+    window.setContentView(content_view.as_deref());
+    if let Some(view) = first_responder {
+        window.makeFirstResponder(Some(&view));
+    }
+
+    previous_class
+}
+
 /// Macro to create a custom NSPanel class
 ///
 /// This macro generates a custom NSPanel subclass with the specified configuration.
@@ -361,13 +402,6 @@ macro_rules! panel {
                     use tauri::Manager;
                     use $crate::ManagerExt;
 
-                    unsafe extern "C" {
-                        fn object_setClass(
-                            obj: *mut $crate::objc2_foundation::NSObject,
-                            cls: *const $crate::objc2::runtime::AnyClass,
-                        ) -> *const $crate::objc2::runtime::AnyClass;
-                    }
-
                     if let Some(_) = self.app_handle.remove_webview_panel(self.label.as_str()) {
                         self.set_event_handler(None);
                         // Tauri/Tao retains the native window and releases it during close.
@@ -376,15 +410,12 @@ macro_rules! panel {
 
                         unsafe {
                             let target_class = if !self.original_class.is_null() {
-                                self.original_class
+                                &*self.original_class
                             } else {
                                 $crate::objc2_app_kit::NSWindow::class()
                             };
 
-                            object_setClass(
-                                &*self.panel as *const [<Raw $class_name>] as *mut $crate::objc2_foundation::NSObject,
-                                target_class,
-                            );
+                            $crate::panel::set_window_class(self.as_panel(), target_class);
                         }
 
                         self.app_handle.get_webview_window(&self.label)
@@ -689,22 +720,9 @@ macro_rules! panel {
                     })?;
 
                     unsafe {
-                        unsafe extern "C" {
-                            fn object_setClass(
-                                obj: *mut $crate::objc2_foundation::NSObject,
-                                cls: *const $crate::objc2::runtime::AnyClass,
-                            ) -> *const $crate::objc2::runtime::AnyClass;
-
-                            fn object_getClass(
-                                obj: *mut $crate::objc2_foundation::NSObject,
-                            ) -> *const $crate::objc2::runtime::AnyClass;
-                        }
-
-                        let original_class = object_getClass(ns_window as *mut $crate::objc2_foundation::NSObject);
-
                         // Change the window class to our custom panel class
-                        object_setClass(
-                            ns_window as *mut $crate::objc2_foundation::NSObject,
+                        let original_class = $crate::panel::set_window_class(
+                            &*(ns_window as *const $crate::objc2_app_kit::NSWindow),
                             [<Raw $class_name>]::class(),
                         );
 
