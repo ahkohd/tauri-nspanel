@@ -1,2 +1,2 @@
-window.ALL_CRATES = ["tauri_nspanel"];
-//{"start":21,"fragment_lengths":[15]}
+window.ALL_CRATES = [{"c":"tauri_nspanel"}];
+//{"start":21,"fragment_lengths":[21]}
