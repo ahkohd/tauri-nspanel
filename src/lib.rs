@@ -263,6 +263,11 @@ impl<R: Runtime> Default for WebviewPanelManager<R> {
 
 pub trait ManagerExt<R: Runtime> {
     fn get_webview_panel(&self, label: &str) -> Result<PanelHandle<R>, Error>;
+    /// Remove a panel from the manager without converting it back to a window.
+    ///
+    /// To close a panel, call [`Panel::to_window`] instead, then close the window it returns. It
+    /// removes the panel too. After this function, `to_window` returns `None`, and closing the
+    /// window can crash the app.
     fn remove_webview_panel(&self, label: &str) -> Option<PanelHandle<R>>;
 }
 
