@@ -770,401 +770,403 @@
 <a href=#770 id=770 data-nosnippet>770</a>    </span>}
 <a href=#771 id=771 data-nosnippet>771</a>
 <a href=#772 id=772 data-nosnippet>772</a>    <span class="doccomment">/// Set the content size (inner size excluding window decorations)
-<a href=#773 id=773 data-nosnippet>773</a>    </span><span class="kw">pub fn </span>content_size(<span class="kw-2">mut </span><span class="self">self</span>, size: Size) -&gt; <span class="self">Self </span>{
-<a href=#774 id=774 data-nosnippet>774</a>        <span class="self">self</span>.panel_config.content_size = <span class="prelude-val">Some</span>(size);
-<a href=#775 id=775 data-nosnippet>775</a>        <span class="self">self
-<a href=#776 id=776 data-nosnippet>776</a>    </span>}
-<a href=#777 id=777 data-nosnippet>777</a>
-<a href=#778 id=778 data-nosnippet>778</a>    <span class="doccomment">/// Replace the window style mask.
-<a href=#779 id=779 data-nosnippet>779</a>    ///
-<a href=#780 id=780 data-nosnippet>780</a>    /// Style masks control the appearance and behavior of the window frame. AppKit may reject
-<a href=#781 id=781 data-nosnippet>781</a>    /// structural changes to a live window; [`Self::build`] returns that error instead of aborting
-<a href=#782 id=782 data-nosnippet>782</a>    /// the process. Prefer [`Self::add_style_mask`] when only enabling additional behavior.
-<a href=#783 id=783 data-nosnippet>783</a>    ///
-<a href=#784 id=784 data-nosnippet>784</a>    /// # Example
-<a href=#785 id=785 data-nosnippet>785</a>    /// ```no_run
-<a href=#786 id=786 data-nosnippet>786</a>    /// use tauri::AppHandle;
-<a href=#787 id=787 data-nosnippet>787</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder, StyleMask};
-<a href=#788 id=788 data-nosnippet>788</a>    ///
-<a href=#789 id=789 data-nosnippet>789</a>    /// tauri_panel! {
-<a href=#790 id=790 data-nosnippet>790</a>    ///     panel!(StyledPanel {})
-<a href=#791 id=791 data-nosnippet>791</a>    /// }
-<a href=#792 id=792 data-nosnippet>792</a>    ///
-<a href=#793 id=793 data-nosnippet>793</a>    /// # fn create_panels(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#794 id=794 data-nosnippet>794</a>    /// // Create the native window without decorations before applying the exact mask.
-<a href=#795 id=795 data-nosnippet>795</a>    /// let _borderless = PanelBuilder::&lt;_, StyledPanel&gt;::new(app, "borderless")
-<a href=#796 id=796 data-nosnippet>796</a>    ///     .with_window(|window| window.decorations(false))
-<a href=#797 id=797 data-nosnippet>797</a>    ///     .style_mask(StyleMask::empty().nonactivating_panel())
-<a href=#798 id=798 data-nosnippet>798</a>    ///     .build()?;
-<a href=#799 id=799 data-nosnippet>799</a>    /// # Ok(())
-<a href=#800 id=800 data-nosnippet>800</a>    /// # }
-<a href=#801 id=801 data-nosnippet>801</a>    /// ```
-<a href=#802 id=802 data-nosnippet>802</a>    </span><span class="kw">pub fn </span>style_mask(<span class="kw-2">mut </span><span class="self">self</span>, style_mask: StyleMask) -&gt; <span class="self">Self </span>{
-<a href=#803 id=803 data-nosnippet>803</a>        <span class="self">self</span>.panel_config.style_mask = <span class="prelude-val">Some</span>(StyleMaskConfig::Replace(style_mask));
-<a href=#804 id=804 data-nosnippet>804</a>        <span class="self">self
-<a href=#805 id=805 data-nosnippet>805</a>    </span>}
-<a href=#806 id=806 data-nosnippet>806</a>
-<a href=#807 id=807 data-nosnippet>807</a>    <span class="doccomment">/// Add flags to the window's existing style mask.
-<a href=#808 id=808 data-nosnippet>808</a>    ///
-<a href=#809 id=809 data-nosnippet>809</a>    /// This preserves the structural styles selected by Tauri and is the preferred way to enable
-<a href=#810 id=810 data-nosnippet>810</a>    /// panel behavior such as [`StyleMask::nonactivating_panel`].
-<a href=#811 id=811 data-nosnippet>811</a>    </span><span class="kw">pub fn </span>add_style_mask(<span class="kw-2">mut </span><span class="self">self</span>, style_mask: StyleMask) -&gt; <span class="self">Self </span>{
-<a href=#812 id=812 data-nosnippet>812</a>        <span class="self">self</span>.panel_config.style_mask = <span class="prelude-val">Some</span>(StyleMaskConfig::Add(style_mask));
-<a href=#813 id=813 data-nosnippet>813</a>        <span class="self">self
-<a href=#814 id=814 data-nosnippet>814</a>    </span>}
-<a href=#815 id=815 data-nosnippet>815</a>
-<a href=#816 id=816 data-nosnippet>816</a>    <span class="doccomment">/// Set the collection behavior
-<a href=#817 id=817 data-nosnippet>817</a>    ///
-<a href=#818 id=818 data-nosnippet>818</a>    /// Collection behaviors control how the panel participates in Spaces, Exposé,
-<a href=#819 id=819 data-nosnippet>819</a>    /// and fullscreen mode on macOS.
-<a href=#820 id=820 data-nosnippet>820</a>    ///
-<a href=#821 id=821 data-nosnippet>821</a>    /// # Example
-<a href=#822 id=822 data-nosnippet>822</a>    /// ```no_run
-<a href=#823 id=823 data-nosnippet>823</a>    /// use tauri::AppHandle;
-<a href=#824 id=824 data-nosnippet>824</a>    /// use tauri_nspanel::{tauri_panel, CollectionBehavior, PanelBuilder};
-<a href=#825 id=825 data-nosnippet>825</a>    ///
-<a href=#826 id=826 data-nosnippet>826</a>    /// tauri_panel! {
-<a href=#827 id=827 data-nosnippet>827</a>    ///     panel!(SpacesPanel {})
-<a href=#828 id=828 data-nosnippet>828</a>    /// }
-<a href=#829 id=829 data-nosnippet>829</a>    ///
-<a href=#830 id=830 data-nosnippet>830</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#831 id=831 data-nosnippet>831</a>    /// // Create a panel that appears on all spaces and doesn't participate in cycling
-<a href=#832 id=832 data-nosnippet>832</a>    /// let _panel = PanelBuilder::&lt;_, SpacesPanel&gt;::new(app, "tool-panel")
-<a href=#833 id=833 data-nosnippet>833</a>    ///     .collection_behavior(
-<a href=#834 id=834 data-nosnippet>834</a>    ///         CollectionBehavior::new()
-<a href=#835 id=835 data-nosnippet>835</a>    ///             .can_join_all_spaces()
-<a href=#836 id=836 data-nosnippet>836</a>    ///             .ignores_cycle()
-<a href=#837 id=837 data-nosnippet>837</a>    ///     )
-<a href=#838 id=838 data-nosnippet>838</a>    ///     .build()?;
-<a href=#839 id=839 data-nosnippet>839</a>    /// # Ok(())
-<a href=#840 id=840 data-nosnippet>840</a>    /// # }
-<a href=#841 id=841 data-nosnippet>841</a>    /// ```
-<a href=#842 id=842 data-nosnippet>842</a>    </span><span class="kw">pub fn </span>collection_behavior(<span class="kw-2">mut </span><span class="self">self</span>, behavior: CollectionBehavior) -&gt; <span class="self">Self </span>{
-<a href=#843 id=843 data-nosnippet>843</a>        <span class="self">self</span>.panel_config.collection_behavior = <span class="prelude-val">Some</span>(behavior);
-<a href=#844 id=844 data-nosnippet>844</a>        <span class="self">self
-<a href=#845 id=845 data-nosnippet>845</a>    </span>}
-<a href=#846 id=846 data-nosnippet>846</a>
-<a href=#847 id=847 data-nosnippet>847</a>    <span class="doccomment">/// Prevent focus stealing during window creation
-<a href=#848 id=848 data-nosnippet>848</a>    ///
-<a href=#849 id=849 data-nosnippet>849</a>    /// Since PanelBuilder creates a regular window before converting it to a panel,
-<a href=#850 id=850 data-nosnippet>850</a>    /// the window creation phase can steal focus. When set to true, the application's
-<a href=#851 id=851 data-nosnippet>851</a>    /// activation policy is temporarily set to Prohibited during window creation,
-<a href=#852 id=852 data-nosnippet>852</a>    /// preventing this focus interruption.
-<a href=#853 id=853 data-nosnippet>853</a>    ///
-<a href=#854 id=854 data-nosnippet>854</a>    /// This works particularly well with apps that use `ActivationPolicy::Accessory`,
-<a href=#855 id=855 data-nosnippet>855</a>    /// ensuring the window is created silently before being converted to a panel.
-<a href=#856 id=856 data-nosnippet>856</a>    ///
-<a href=#857 id=857 data-nosnippet>857</a>    /// # Example
-<a href=#858 id=858 data-nosnippet>858</a>    /// ```no_run
-<a href=#859 id=859 data-nosnippet>859</a>    /// use tauri::{AppHandle, WebviewUrl};
-<a href=#860 id=860 data-nosnippet>860</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder, PanelLevel};
-<a href=#861 id=861 data-nosnippet>861</a>    ///
-<a href=#862 id=862 data-nosnippet>862</a>    /// tauri_panel! {
-<a href=#863 id=863 data-nosnippet>863</a>    ///     panel!(UtilityPanel {})
-<a href=#864 id=864 data-nosnippet>864</a>    /// }
-<a href=#865 id=865 data-nosnippet>865</a>    ///
-<a href=#866 id=866 data-nosnippet>866</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#867 id=867 data-nosnippet>867</a>    /// // Create a utility panel that doesn't steal focus
-<a href=#868 id=868 data-nosnippet>868</a>    /// let _panel = PanelBuilder::&lt;_, UtilityPanel&gt;::new(app, "utility")
-<a href=#869 id=869 data-nosnippet>869</a>    ///     .url(WebviewUrl::App("utility.html".into()))
-<a href=#870 id=870 data-nosnippet>870</a>    ///     .no_activate(true)
-<a href=#871 id=871 data-nosnippet>871</a>    ///     .level(PanelLevel::Floating)
-<a href=#872 id=872 data-nosnippet>872</a>    ///     .build()?;
-<a href=#873 id=873 data-nosnippet>873</a>    /// # Ok(())
-<a href=#874 id=874 data-nosnippet>874</a>    /// # }
-<a href=#875 id=875 data-nosnippet>875</a>    /// ```
-<a href=#876 id=876 data-nosnippet>876</a>    </span><span class="kw">pub fn </span>no_activate(<span class="kw-2">mut </span><span class="self">self</span>, no_activate: bool) -&gt; <span class="self">Self </span>{
-<a href=#877 id=877 data-nosnippet>877</a>        <span class="self">self</span>.panel_config.no_activate = <span class="prelude-val">Some</span>(no_activate);
-<a href=#878 id=878 data-nosnippet>878</a>        <span class="self">self
-<a href=#879 id=879 data-nosnippet>879</a>    </span>}
-<a href=#880 id=880 data-nosnippet>880</a>
-<a href=#881 id=881 data-nosnippet>881</a>    <span class="doccomment">/// Set the corner radius for rounded corners
-<a href=#882 id=882 data-nosnippet>882</a>    ///
-<a href=#883 id=883 data-nosnippet>883</a>    /// This enables the layer-backed view and sets the corner radius on the panel's layer,
-<a href=#884 id=884 data-nosnippet>884</a>    /// giving the panel rounded corners with the specified radius.
-<a href=#885 id=885 data-nosnippet>885</a>    ///
-<a href=#886 id=886 data-nosnippet>886</a>    /// # Example
-<a href=#887 id=887 data-nosnippet>887</a>    /// ```no_run
-<a href=#888 id=888 data-nosnippet>888</a>    /// use tauri::{AppHandle, WebviewUrl};
-<a href=#889 id=889 data-nosnippet>889</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
-<a href=#890 id=890 data-nosnippet>890</a>    ///
-<a href=#891 id=891 data-nosnippet>891</a>    /// tauri_panel! {
-<a href=#892 id=892 data-nosnippet>892</a>    ///     panel!(RoundedPanel {})
-<a href=#893 id=893 data-nosnippet>893</a>    /// }
-<a href=#894 id=894 data-nosnippet>894</a>    ///
-<a href=#895 id=895 data-nosnippet>895</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#896 id=896 data-nosnippet>896</a>    /// let _panel = PanelBuilder::&lt;_, RoundedPanel&gt;::new(app, "rounded-panel")
-<a href=#897 id=897 data-nosnippet>897</a>    ///     .url(WebviewUrl::App("index.html".into()))
-<a href=#898 id=898 data-nosnippet>898</a>    ///     .corner_radius(10.0)  // 10pt corner radius
-<a href=#899 id=899 data-nosnippet>899</a>    ///     .build()?;
-<a href=#900 id=900 data-nosnippet>900</a>    /// # Ok(())
-<a href=#901 id=901 data-nosnippet>901</a>    /// # }
-<a href=#902 id=902 data-nosnippet>902</a>    /// ```
-<a href=#903 id=903 data-nosnippet>903</a>    </span><span class="kw">pub fn </span>corner_radius(<span class="kw-2">mut </span><span class="self">self</span>, radius: f64) -&gt; <span class="self">Self </span>{
-<a href=#904 id=904 data-nosnippet>904</a>        <span class="self">self</span>.panel_config.corner_radius = <span class="prelude-val">Some</span>(radius);
-<a href=#905 id=905 data-nosnippet>905</a>        <span class="self">self
-<a href=#906 id=906 data-nosnippet>906</a>    </span>}
-<a href=#907 id=907 data-nosnippet>907</a>
-<a href=#908 id=908 data-nosnippet>908</a>    <span class="doccomment">/// Set the panel background to be transparent
-<a href=#909 id=909 data-nosnippet>909</a>    ///
-<a href=#910 id=910 data-nosnippet>910</a>    /// This sets the window background color to clear and makes the panel non-opaque,
-<a href=#911 id=911 data-nosnippet>911</a>    /// allowing content behind the panel to show through.
-<a href=#912 id=912 data-nosnippet>912</a>    ///
-<a href=#913 id=913 data-nosnippet>913</a>    /// # Example
-<a href=#914 id=914 data-nosnippet>914</a>    /// ```no_run
-<a href=#915 id=915 data-nosnippet>915</a>    /// use tauri::{AppHandle, WebviewUrl};
-<a href=#916 id=916 data-nosnippet>916</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
-<a href=#917 id=917 data-nosnippet>917</a>    ///
-<a href=#918 id=918 data-nosnippet>918</a>    /// tauri_panel! {
-<a href=#919 id=919 data-nosnippet>919</a>    ///     panel!(TransparentPanel {})
-<a href=#920 id=920 data-nosnippet>920</a>    /// }
-<a href=#921 id=921 data-nosnippet>921</a>    ///
-<a href=#922 id=922 data-nosnippet>922</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#923 id=923 data-nosnippet>923</a>    /// let _panel = PanelBuilder::&lt;_, TransparentPanel&gt;::new(app, "transparent-panel")
-<a href=#924 id=924 data-nosnippet>924</a>    ///     .url(WebviewUrl::App("index.html".into()))
-<a href=#925 id=925 data-nosnippet>925</a>    ///     .transparent(true)  // Transparent background
-<a href=#926 id=926 data-nosnippet>926</a>    ///     .build()?;
-<a href=#927 id=927 data-nosnippet>927</a>    /// # Ok(())
-<a href=#928 id=928 data-nosnippet>928</a>    /// # }
-<a href=#929 id=929 data-nosnippet>929</a>    /// ```
-<a href=#930 id=930 data-nosnippet>930</a>    </span><span class="kw">pub fn </span>transparent(<span class="kw-2">mut </span><span class="self">self</span>, transparent: bool) -&gt; <span class="self">Self </span>{
-<a href=#931 id=931 data-nosnippet>931</a>        <span class="self">self</span>.panel_config.transparent = <span class="prelude-val">Some</span>(transparent);
-<a href=#932 id=932 data-nosnippet>932</a>        <span class="self">self
-<a href=#933 id=933 data-nosnippet>933</a>    </span>}
-<a href=#934 id=934 data-nosnippet>934</a>
-<a href=#935 id=935 data-nosnippet>935</a>    <span class="doccomment">/// Apply a custom configuration function to the WebviewWindowBuilder
-<a href=#936 id=936 data-nosnippet>936</a>    ///
-<a href=#937 id=937 data-nosnippet>937</a>    /// This allows access to any Tauri window configuration not exposed by the panel builder.
-<a href=#938 id=938 data-nosnippet>938</a>    /// The closure receives the WebviewWindowBuilder and should return it after applying
-<a href=#939 id=939 data-nosnippet>939</a>    /// any desired configurations.
-<a href=#940 id=940 data-nosnippet>940</a>    ///
-<a href=#941 id=941 data-nosnippet>941</a>    /// # Example
-<a href=#942 id=942 data-nosnippet>942</a>    /// ```no_run
-<a href=#943 id=943 data-nosnippet>943</a>    /// use tauri::{AppHandle, WebviewUrl};
-<a href=#944 id=944 data-nosnippet>944</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
-<a href=#945 id=945 data-nosnippet>945</a>    ///
-<a href=#946 id=946 data-nosnippet>946</a>    /// tauri_panel! {
-<a href=#947 id=947 data-nosnippet>947</a>    ///     panel!(ConfiguredPanel {})
-<a href=#948 id=948 data-nosnippet>948</a>    /// }
-<a href=#949 id=949 data-nosnippet>949</a>    ///
-<a href=#950 id=950 data-nosnippet>950</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
-<a href=#951 id=951 data-nosnippet>951</a>    /// let _panel = PanelBuilder::&lt;_, ConfiguredPanel&gt;::new(app, "my-panel")
-<a href=#952 id=952 data-nosnippet>952</a>    ///     .url(WebviewUrl::App("index.html".into()))
-<a href=#953 id=953 data-nosnippet>953</a>    ///     .with_window(|window| {
-<a href=#954 id=954 data-nosnippet>954</a>    ///         window
-<a href=#955 id=955 data-nosnippet>955</a>    ///             .min_inner_size(300.0, 200.0)
-<a href=#956 id=956 data-nosnippet>956</a>    ///             .max_inner_size(800.0, 600.0)
-<a href=#957 id=957 data-nosnippet>957</a>    ///             .resizable(false)
-<a href=#958 id=958 data-nosnippet>958</a>    ///             .decorations(false)
-<a href=#959 id=959 data-nosnippet>959</a>    ///             .always_on_top(true)
-<a href=#960 id=960 data-nosnippet>960</a>    ///             .skip_taskbar(true)
-<a href=#961 id=961 data-nosnippet>961</a>    ///     })
-<a href=#962 id=962 data-nosnippet>962</a>    ///     .build()?;
-<a href=#963 id=963 data-nosnippet>963</a>    /// # Ok(())
-<a href=#964 id=964 data-nosnippet>964</a>    /// # }
-<a href=#965 id=965 data-nosnippet>965</a>    /// ```
-<a href=#966 id=966 data-nosnippet>966</a>    </span><span class="kw">pub fn </span>with_window&lt;F&gt;(<span class="kw-2">mut </span><span class="self">self</span>, f: F) -&gt; <span class="self">Self
-<a href=#967 id=967 data-nosnippet>967</a>    </span><span class="kw">where
-<a href=#968 id=968 data-nosnippet>968</a>        </span>F: FnOnce(
-<a href=#969 id=969 data-nosnippet>969</a>                WebviewWindowBuilder&lt;<span class="lifetime">'a</span>, R, AppHandle&lt;R&gt;&gt;,
-<a href=#970 id=970 data-nosnippet>970</a>            ) -&gt; WebviewWindowBuilder&lt;<span class="lifetime">'a</span>, R, AppHandle&lt;R&gt;&gt;
-<a href=#971 id=971 data-nosnippet>971</a>            + <span class="lifetime">'static</span>,
-<a href=#972 id=972 data-nosnippet>972</a>    {
-<a href=#973 id=973 data-nosnippet>973</a>        <span class="self">self</span>.window_fn = <span class="prelude-val">Some</span>(Box::new(f) <span class="kw">as </span>WindowConfigFn&lt;<span class="lifetime">'a</span>, R&gt;);
-<a href=#974 id=974 data-nosnippet>974</a>        <span class="self">self
-<a href=#975 id=975 data-nosnippet>975</a>    </span>}
-<a href=#976 id=976 data-nosnippet>976</a>
-<a href=#977 id=977 data-nosnippet>977</a>    <span class="doccomment">/// Build the panel
-<a href=#978 id=978 data-nosnippet>978</a>    ///
-<a href=#979 id=979 data-nosnippet>979</a>    /// Creates a Tauri window using the configured properties, converts it to
-<a href=#980 id=980 data-nosnippet>980</a>    /// an NSPanel, and applies all panel-specific settings.
-<a href=#981 id=981 data-nosnippet>981</a>    </span><span class="kw">pub fn </span>build(<span class="self">self</span>) -&gt; tauri::Result&lt;Arc&lt;<span class="kw">dyn </span>Panel&lt;R&gt;&gt;&gt; {
-<a href=#982 id=982 data-nosnippet>982</a>        <span class="comment">// Handle no_activate option by temporarily changing activation policy
-<a href=#983 id=983 data-nosnippet>983</a>        </span><span class="kw">let </span>original_policy = <span class="kw">if </span><span class="self">self</span>.panel_config.no_activate.unwrap_or(<span class="bool-val">false</span>) {
-<a href=#984 id=984 data-nosnippet>984</a>            MainThreadMarker::new().map(|mtm| {
-<a href=#985 id=985 data-nosnippet>985</a>                <span class="kw">let </span>app = NSApplication::sharedApplication(mtm);
-<a href=#986 id=986 data-nosnippet>986</a>                <span class="kw">let </span>current_policy = app.activationPolicy();
-<a href=#987 id=987 data-nosnippet>987</a>                <span class="kw">let </span>_success = app.setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
-<a href=#988 id=988 data-nosnippet>988</a>                current_policy
-<a href=#989 id=989 data-nosnippet>989</a>            })
-<a href=#990 id=990 data-nosnippet>990</a>        } <span class="kw">else </span>{
-<a href=#991 id=991 data-nosnippet>991</a>            <span class="prelude-val">None
-<a href=#992 id=992 data-nosnippet>992</a>        </span>};
-<a href=#993 id=993 data-nosnippet>993</a>
-<a href=#994 id=994 data-nosnippet>994</a>        <span class="comment">// Create a window first
-<a href=#995 id=995 data-nosnippet>995</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>window_builder = WebviewWindowBuilder::new(
-<a href=#996 id=996 data-nosnippet>996</a>            <span class="self">self</span>.handle,
-<a href=#997 id=997 data-nosnippet>997</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.label,
-<a href=#998 id=998 data-nosnippet>998</a>            <span class="self">self</span>.url.unwrap_or(WebviewUrl::App(<span class="string">"index.html"</span>.into())),
-<a href=#999 id=999 data-nosnippet>999</a>        );
-<a href=#1000 id=1000 data-nosnippet>1000</a>
-<a href=#1001 id=1001 data-nosnippet>1001</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(title) = <span class="self">self</span>.title {
-<a href=#1002 id=1002 data-nosnippet>1002</a>            window_builder = window_builder.title(title);
-<a href=#1003 id=1003 data-nosnippet>1003</a>        }
-<a href=#1004 id=1004 data-nosnippet>1004</a>
-<a href=#1005 id=1005 data-nosnippet>1005</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(position) = <span class="self">self</span>.position {
-<a href=#1006 id=1006 data-nosnippet>1006</a>            <span class="kw">match </span>position {
-<a href=#1007 id=1007 data-nosnippet>1007</a>                Position::Physical(pos) =&gt; {
-<a href=#1008 id=1008 data-nosnippet>1008</a>                    window_builder = window_builder.position(pos.x <span class="kw">as </span>f64, pos.y <span class="kw">as </span>f64);
-<a href=#1009 id=1009 data-nosnippet>1009</a>                }
-<a href=#1010 id=1010 data-nosnippet>1010</a>                Position::Logical(pos) =&gt; {
-<a href=#1011 id=1011 data-nosnippet>1011</a>                    window_builder = window_builder.position(pos.x, pos.y);
-<a href=#1012 id=1012 data-nosnippet>1012</a>                }
-<a href=#1013 id=1013 data-nosnippet>1013</a>            }
-<a href=#1014 id=1014 data-nosnippet>1014</a>        }
-<a href=#1015 id=1015 data-nosnippet>1015</a>
-<a href=#1016 id=1016 data-nosnippet>1016</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(size) = <span class="self">self</span>.size {
-<a href=#1017 id=1017 data-nosnippet>1017</a>            <span class="kw">match </span>size {
-<a href=#1018 id=1018 data-nosnippet>1018</a>                Size::Physical(s) =&gt; {
-<a href=#1019 id=1019 data-nosnippet>1019</a>                    window_builder = window_builder.inner_size(s.width <span class="kw">as </span>f64, s.height <span class="kw">as </span>f64);
-<a href=#1020 id=1020 data-nosnippet>1020</a>                }
-<a href=#1021 id=1021 data-nosnippet>1021</a>                Size::Logical(s) =&gt; {
-<a href=#1022 id=1022 data-nosnippet>1022</a>                    window_builder = window_builder.inner_size(s.width, s.height);
-<a href=#1023 id=1023 data-nosnippet>1023</a>                }
-<a href=#1024 id=1024 data-nosnippet>1024</a>            }
-<a href=#1025 id=1025 data-nosnippet>1025</a>        }
-<a href=#1026 id=1026 data-nosnippet>1026</a>
-<a href=#1027 id=1027 data-nosnippet>1027</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(resizable) = <span class="self">self</span>.resizable {
-<a href=#1028 id=1028 data-nosnippet>1028</a>            window_builder = window_builder.resizable(resizable);
-<a href=#1029 id=1029 data-nosnippet>1029</a>        }
-<a href=#1030 id=1030 data-nosnippet>1030</a>
-<a href=#1031 id=1031 data-nosnippet>1031</a>        <span class="comment">// Apply custom configuration if provided
-<a href=#1032 id=1032 data-nosnippet>1032</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(window_fn) = <span class="self">self</span>.window_fn {
-<a href=#1033 id=1033 data-nosnippet>1033</a>            window_builder = window_fn(window_builder);
-<a href=#1034 id=1034 data-nosnippet>1034</a>        }
-<a href=#1035 id=1035 data-nosnippet>1035</a>
-<a href=#1036 id=1036 data-nosnippet>1036</a>        <span class="comment">// Build the window while the temporary activation policy is in effect.
-<a href=#1037 id=1037 data-nosnippet>1037</a>        </span><span class="kw">let </span>window = window_builder.build();
-<a href=#1038 id=1038 data-nosnippet>1038</a>
-<a href=#1039 id=1039 data-nosnippet>1039</a>        <span class="comment">// The temporary policy is only needed while Tauri creates the native window. Restore it
-<a href=#1040 id=1040 data-nosnippet>1040</a>        // before applying fallible panel configuration so errors cannot leave the app prohibited.
-<a href=#1041 id=1041 data-nosnippet>1041</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(policy) = original_policy {
-<a href=#1042 id=1042 data-nosnippet>1042</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mtm) = MainThreadMarker::new() {
-<a href=#1043 id=1043 data-nosnippet>1043</a>                <span class="kw">let </span>app = NSApplication::sharedApplication(mtm);
-<a href=#1044 id=1044 data-nosnippet>1044</a>                <span class="kw">let </span>_success = app.setActivationPolicy(policy);
-<a href=#1045 id=1045 data-nosnippet>1045</a>            }
-<a href=#1046 id=1046 data-nosnippet>1046</a>        }
-<a href=#1047 id=1047 data-nosnippet>1047</a>
-<a href=#1048 id=1048 data-nosnippet>1048</a>        <span class="kw">let </span>window = window<span class="question-mark">?</span>;
+<a href=#773 id=773 data-nosnippet>773</a>    ///
+<a href=#774 id=774 data-nosnippet>774</a>    /// Takes precedence over [`Self::size`] when both are set.
+<a href=#775 id=775 data-nosnippet>775</a>    </span><span class="kw">pub fn </span>content_size(<span class="kw-2">mut </span><span class="self">self</span>, size: Size) -&gt; <span class="self">Self </span>{
+<a href=#776 id=776 data-nosnippet>776</a>        <span class="self">self</span>.panel_config.content_size = <span class="prelude-val">Some</span>(size);
+<a href=#777 id=777 data-nosnippet>777</a>        <span class="self">self
+<a href=#778 id=778 data-nosnippet>778</a>    </span>}
+<a href=#779 id=779 data-nosnippet>779</a>
+<a href=#780 id=780 data-nosnippet>780</a>    <span class="doccomment">/// Replace the window style mask.
+<a href=#781 id=781 data-nosnippet>781</a>    ///
+<a href=#782 id=782 data-nosnippet>782</a>    /// Style masks control the appearance and behavior of the window frame. AppKit may reject
+<a href=#783 id=783 data-nosnippet>783</a>    /// structural changes to a live window; [`Self::build`] returns that error instead of aborting
+<a href=#784 id=784 data-nosnippet>784</a>    /// the process. Prefer [`Self::add_style_mask`] when only enabling additional behavior.
+<a href=#785 id=785 data-nosnippet>785</a>    ///
+<a href=#786 id=786 data-nosnippet>786</a>    /// # Example
+<a href=#787 id=787 data-nosnippet>787</a>    /// ```no_run
+<a href=#788 id=788 data-nosnippet>788</a>    /// use tauri::AppHandle;
+<a href=#789 id=789 data-nosnippet>789</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder, StyleMask};
+<a href=#790 id=790 data-nosnippet>790</a>    ///
+<a href=#791 id=791 data-nosnippet>791</a>    /// tauri_panel! {
+<a href=#792 id=792 data-nosnippet>792</a>    ///     panel!(StyledPanel {})
+<a href=#793 id=793 data-nosnippet>793</a>    /// }
+<a href=#794 id=794 data-nosnippet>794</a>    ///
+<a href=#795 id=795 data-nosnippet>795</a>    /// # fn create_panels(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#796 id=796 data-nosnippet>796</a>    /// // Create the native window without decorations before applying the exact mask.
+<a href=#797 id=797 data-nosnippet>797</a>    /// let _borderless = PanelBuilder::&lt;_, StyledPanel&gt;::new(app, "borderless")
+<a href=#798 id=798 data-nosnippet>798</a>    ///     .with_window(|window| window.decorations(false))
+<a href=#799 id=799 data-nosnippet>799</a>    ///     .style_mask(StyleMask::empty().nonactivating_panel())
+<a href=#800 id=800 data-nosnippet>800</a>    ///     .build()?;
+<a href=#801 id=801 data-nosnippet>801</a>    /// # Ok(())
+<a href=#802 id=802 data-nosnippet>802</a>    /// # }
+<a href=#803 id=803 data-nosnippet>803</a>    /// ```
+<a href=#804 id=804 data-nosnippet>804</a>    </span><span class="kw">pub fn </span>style_mask(<span class="kw-2">mut </span><span class="self">self</span>, style_mask: StyleMask) -&gt; <span class="self">Self </span>{
+<a href=#805 id=805 data-nosnippet>805</a>        <span class="self">self</span>.panel_config.style_mask = <span class="prelude-val">Some</span>(StyleMaskConfig::Replace(style_mask));
+<a href=#806 id=806 data-nosnippet>806</a>        <span class="self">self
+<a href=#807 id=807 data-nosnippet>807</a>    </span>}
+<a href=#808 id=808 data-nosnippet>808</a>
+<a href=#809 id=809 data-nosnippet>809</a>    <span class="doccomment">/// Add flags to the window's existing style mask.
+<a href=#810 id=810 data-nosnippet>810</a>    ///
+<a href=#811 id=811 data-nosnippet>811</a>    /// This preserves the structural styles selected by Tauri and is the preferred way to enable
+<a href=#812 id=812 data-nosnippet>812</a>    /// panel behavior such as [`StyleMask::nonactivating_panel`].
+<a href=#813 id=813 data-nosnippet>813</a>    </span><span class="kw">pub fn </span>add_style_mask(<span class="kw-2">mut </span><span class="self">self</span>, style_mask: StyleMask) -&gt; <span class="self">Self </span>{
+<a href=#814 id=814 data-nosnippet>814</a>        <span class="self">self</span>.panel_config.style_mask = <span class="prelude-val">Some</span>(StyleMaskConfig::Add(style_mask));
+<a href=#815 id=815 data-nosnippet>815</a>        <span class="self">self
+<a href=#816 id=816 data-nosnippet>816</a>    </span>}
+<a href=#817 id=817 data-nosnippet>817</a>
+<a href=#818 id=818 data-nosnippet>818</a>    <span class="doccomment">/// Set the collection behavior
+<a href=#819 id=819 data-nosnippet>819</a>    ///
+<a href=#820 id=820 data-nosnippet>820</a>    /// Collection behaviors control how the panel participates in Spaces, Exposé,
+<a href=#821 id=821 data-nosnippet>821</a>    /// and fullscreen mode on macOS.
+<a href=#822 id=822 data-nosnippet>822</a>    ///
+<a href=#823 id=823 data-nosnippet>823</a>    /// # Example
+<a href=#824 id=824 data-nosnippet>824</a>    /// ```no_run
+<a href=#825 id=825 data-nosnippet>825</a>    /// use tauri::AppHandle;
+<a href=#826 id=826 data-nosnippet>826</a>    /// use tauri_nspanel::{tauri_panel, CollectionBehavior, PanelBuilder};
+<a href=#827 id=827 data-nosnippet>827</a>    ///
+<a href=#828 id=828 data-nosnippet>828</a>    /// tauri_panel! {
+<a href=#829 id=829 data-nosnippet>829</a>    ///     panel!(SpacesPanel {})
+<a href=#830 id=830 data-nosnippet>830</a>    /// }
+<a href=#831 id=831 data-nosnippet>831</a>    ///
+<a href=#832 id=832 data-nosnippet>832</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#833 id=833 data-nosnippet>833</a>    /// // Create a panel that appears on all spaces and doesn't participate in cycling
+<a href=#834 id=834 data-nosnippet>834</a>    /// let _panel = PanelBuilder::&lt;_, SpacesPanel&gt;::new(app, "tool-panel")
+<a href=#835 id=835 data-nosnippet>835</a>    ///     .collection_behavior(
+<a href=#836 id=836 data-nosnippet>836</a>    ///         CollectionBehavior::new()
+<a href=#837 id=837 data-nosnippet>837</a>    ///             .can_join_all_spaces()
+<a href=#838 id=838 data-nosnippet>838</a>    ///             .ignores_cycle()
+<a href=#839 id=839 data-nosnippet>839</a>    ///     )
+<a href=#840 id=840 data-nosnippet>840</a>    ///     .build()?;
+<a href=#841 id=841 data-nosnippet>841</a>    /// # Ok(())
+<a href=#842 id=842 data-nosnippet>842</a>    /// # }
+<a href=#843 id=843 data-nosnippet>843</a>    /// ```
+<a href=#844 id=844 data-nosnippet>844</a>    </span><span class="kw">pub fn </span>collection_behavior(<span class="kw-2">mut </span><span class="self">self</span>, behavior: CollectionBehavior) -&gt; <span class="self">Self </span>{
+<a href=#845 id=845 data-nosnippet>845</a>        <span class="self">self</span>.panel_config.collection_behavior = <span class="prelude-val">Some</span>(behavior);
+<a href=#846 id=846 data-nosnippet>846</a>        <span class="self">self
+<a href=#847 id=847 data-nosnippet>847</a>    </span>}
+<a href=#848 id=848 data-nosnippet>848</a>
+<a href=#849 id=849 data-nosnippet>849</a>    <span class="doccomment">/// Prevent focus stealing during window creation
+<a href=#850 id=850 data-nosnippet>850</a>    ///
+<a href=#851 id=851 data-nosnippet>851</a>    /// Since PanelBuilder creates a regular window before converting it to a panel,
+<a href=#852 id=852 data-nosnippet>852</a>    /// the window creation phase can steal focus. When set to true, the application's
+<a href=#853 id=853 data-nosnippet>853</a>    /// activation policy is temporarily set to Prohibited during window creation,
+<a href=#854 id=854 data-nosnippet>854</a>    /// preventing this focus interruption.
+<a href=#855 id=855 data-nosnippet>855</a>    ///
+<a href=#856 id=856 data-nosnippet>856</a>    /// This works particularly well with apps that use `ActivationPolicy::Accessory`,
+<a href=#857 id=857 data-nosnippet>857</a>    /// ensuring the window is created silently before being converted to a panel.
+<a href=#858 id=858 data-nosnippet>858</a>    ///
+<a href=#859 id=859 data-nosnippet>859</a>    /// # Example
+<a href=#860 id=860 data-nosnippet>860</a>    /// ```no_run
+<a href=#861 id=861 data-nosnippet>861</a>    /// use tauri::{AppHandle, WebviewUrl};
+<a href=#862 id=862 data-nosnippet>862</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder, PanelLevel};
+<a href=#863 id=863 data-nosnippet>863</a>    ///
+<a href=#864 id=864 data-nosnippet>864</a>    /// tauri_panel! {
+<a href=#865 id=865 data-nosnippet>865</a>    ///     panel!(UtilityPanel {})
+<a href=#866 id=866 data-nosnippet>866</a>    /// }
+<a href=#867 id=867 data-nosnippet>867</a>    ///
+<a href=#868 id=868 data-nosnippet>868</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#869 id=869 data-nosnippet>869</a>    /// // Create a utility panel that doesn't steal focus
+<a href=#870 id=870 data-nosnippet>870</a>    /// let _panel = PanelBuilder::&lt;_, UtilityPanel&gt;::new(app, "utility")
+<a href=#871 id=871 data-nosnippet>871</a>    ///     .url(WebviewUrl::App("utility.html".into()))
+<a href=#872 id=872 data-nosnippet>872</a>    ///     .no_activate(true)
+<a href=#873 id=873 data-nosnippet>873</a>    ///     .level(PanelLevel::Floating)
+<a href=#874 id=874 data-nosnippet>874</a>    ///     .build()?;
+<a href=#875 id=875 data-nosnippet>875</a>    /// # Ok(())
+<a href=#876 id=876 data-nosnippet>876</a>    /// # }
+<a href=#877 id=877 data-nosnippet>877</a>    /// ```
+<a href=#878 id=878 data-nosnippet>878</a>    </span><span class="kw">pub fn </span>no_activate(<span class="kw-2">mut </span><span class="self">self</span>, no_activate: bool) -&gt; <span class="self">Self </span>{
+<a href=#879 id=879 data-nosnippet>879</a>        <span class="self">self</span>.panel_config.no_activate = <span class="prelude-val">Some</span>(no_activate);
+<a href=#880 id=880 data-nosnippet>880</a>        <span class="self">self
+<a href=#881 id=881 data-nosnippet>881</a>    </span>}
+<a href=#882 id=882 data-nosnippet>882</a>
+<a href=#883 id=883 data-nosnippet>883</a>    <span class="doccomment">/// Set the corner radius for rounded corners
+<a href=#884 id=884 data-nosnippet>884</a>    ///
+<a href=#885 id=885 data-nosnippet>885</a>    /// This enables the layer-backed view and sets the corner radius on the panel's layer,
+<a href=#886 id=886 data-nosnippet>886</a>    /// giving the panel rounded corners with the specified radius.
+<a href=#887 id=887 data-nosnippet>887</a>    ///
+<a href=#888 id=888 data-nosnippet>888</a>    /// # Example
+<a href=#889 id=889 data-nosnippet>889</a>    /// ```no_run
+<a href=#890 id=890 data-nosnippet>890</a>    /// use tauri::{AppHandle, WebviewUrl};
+<a href=#891 id=891 data-nosnippet>891</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
+<a href=#892 id=892 data-nosnippet>892</a>    ///
+<a href=#893 id=893 data-nosnippet>893</a>    /// tauri_panel! {
+<a href=#894 id=894 data-nosnippet>894</a>    ///     panel!(RoundedPanel {})
+<a href=#895 id=895 data-nosnippet>895</a>    /// }
+<a href=#896 id=896 data-nosnippet>896</a>    ///
+<a href=#897 id=897 data-nosnippet>897</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#898 id=898 data-nosnippet>898</a>    /// let _panel = PanelBuilder::&lt;_, RoundedPanel&gt;::new(app, "rounded-panel")
+<a href=#899 id=899 data-nosnippet>899</a>    ///     .url(WebviewUrl::App("index.html".into()))
+<a href=#900 id=900 data-nosnippet>900</a>    ///     .corner_radius(10.0)  // 10pt corner radius
+<a href=#901 id=901 data-nosnippet>901</a>    ///     .build()?;
+<a href=#902 id=902 data-nosnippet>902</a>    /// # Ok(())
+<a href=#903 id=903 data-nosnippet>903</a>    /// # }
+<a href=#904 id=904 data-nosnippet>904</a>    /// ```
+<a href=#905 id=905 data-nosnippet>905</a>    </span><span class="kw">pub fn </span>corner_radius(<span class="kw-2">mut </span><span class="self">self</span>, radius: f64) -&gt; <span class="self">Self </span>{
+<a href=#906 id=906 data-nosnippet>906</a>        <span class="self">self</span>.panel_config.corner_radius = <span class="prelude-val">Some</span>(radius);
+<a href=#907 id=907 data-nosnippet>907</a>        <span class="self">self
+<a href=#908 id=908 data-nosnippet>908</a>    </span>}
+<a href=#909 id=909 data-nosnippet>909</a>
+<a href=#910 id=910 data-nosnippet>910</a>    <span class="doccomment">/// Set the panel background to be transparent
+<a href=#911 id=911 data-nosnippet>911</a>    ///
+<a href=#912 id=912 data-nosnippet>912</a>    /// This sets the window background color to clear and makes the panel non-opaque,
+<a href=#913 id=913 data-nosnippet>913</a>    /// allowing content behind the panel to show through.
+<a href=#914 id=914 data-nosnippet>914</a>    ///
+<a href=#915 id=915 data-nosnippet>915</a>    /// # Example
+<a href=#916 id=916 data-nosnippet>916</a>    /// ```no_run
+<a href=#917 id=917 data-nosnippet>917</a>    /// use tauri::{AppHandle, WebviewUrl};
+<a href=#918 id=918 data-nosnippet>918</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
+<a href=#919 id=919 data-nosnippet>919</a>    ///
+<a href=#920 id=920 data-nosnippet>920</a>    /// tauri_panel! {
+<a href=#921 id=921 data-nosnippet>921</a>    ///     panel!(TransparentPanel {})
+<a href=#922 id=922 data-nosnippet>922</a>    /// }
+<a href=#923 id=923 data-nosnippet>923</a>    ///
+<a href=#924 id=924 data-nosnippet>924</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#925 id=925 data-nosnippet>925</a>    /// let _panel = PanelBuilder::&lt;_, TransparentPanel&gt;::new(app, "transparent-panel")
+<a href=#926 id=926 data-nosnippet>926</a>    ///     .url(WebviewUrl::App("index.html".into()))
+<a href=#927 id=927 data-nosnippet>927</a>    ///     .transparent(true)  // Transparent background
+<a href=#928 id=928 data-nosnippet>928</a>    ///     .build()?;
+<a href=#929 id=929 data-nosnippet>929</a>    /// # Ok(())
+<a href=#930 id=930 data-nosnippet>930</a>    /// # }
+<a href=#931 id=931 data-nosnippet>931</a>    /// ```
+<a href=#932 id=932 data-nosnippet>932</a>    </span><span class="kw">pub fn </span>transparent(<span class="kw-2">mut </span><span class="self">self</span>, transparent: bool) -&gt; <span class="self">Self </span>{
+<a href=#933 id=933 data-nosnippet>933</a>        <span class="self">self</span>.panel_config.transparent = <span class="prelude-val">Some</span>(transparent);
+<a href=#934 id=934 data-nosnippet>934</a>        <span class="self">self
+<a href=#935 id=935 data-nosnippet>935</a>    </span>}
+<a href=#936 id=936 data-nosnippet>936</a>
+<a href=#937 id=937 data-nosnippet>937</a>    <span class="doccomment">/// Apply a custom configuration function to the WebviewWindowBuilder
+<a href=#938 id=938 data-nosnippet>938</a>    ///
+<a href=#939 id=939 data-nosnippet>939</a>    /// This allows access to any Tauri window configuration not exposed by the panel builder.
+<a href=#940 id=940 data-nosnippet>940</a>    /// The closure receives the WebviewWindowBuilder and should return it after applying
+<a href=#941 id=941 data-nosnippet>941</a>    /// any desired configurations.
+<a href=#942 id=942 data-nosnippet>942</a>    ///
+<a href=#943 id=943 data-nosnippet>943</a>    /// # Example
+<a href=#944 id=944 data-nosnippet>944</a>    /// ```no_run
+<a href=#945 id=945 data-nosnippet>945</a>    /// use tauri::{AppHandle, WebviewUrl};
+<a href=#946 id=946 data-nosnippet>946</a>    /// use tauri_nspanel::{tauri_panel, PanelBuilder};
+<a href=#947 id=947 data-nosnippet>947</a>    ///
+<a href=#948 id=948 data-nosnippet>948</a>    /// tauri_panel! {
+<a href=#949 id=949 data-nosnippet>949</a>    ///     panel!(ConfiguredPanel {})
+<a href=#950 id=950 data-nosnippet>950</a>    /// }
+<a href=#951 id=951 data-nosnippet>951</a>    ///
+<a href=#952 id=952 data-nosnippet>952</a>    /// # fn create_panel(app: &amp;AppHandle) -&gt; tauri::Result&lt;()&gt; {
+<a href=#953 id=953 data-nosnippet>953</a>    /// let _panel = PanelBuilder::&lt;_, ConfiguredPanel&gt;::new(app, "my-panel")
+<a href=#954 id=954 data-nosnippet>954</a>    ///     .url(WebviewUrl::App("index.html".into()))
+<a href=#955 id=955 data-nosnippet>955</a>    ///     .with_window(|window| {
+<a href=#956 id=956 data-nosnippet>956</a>    ///         window
+<a href=#957 id=957 data-nosnippet>957</a>    ///             .min_inner_size(300.0, 200.0)
+<a href=#958 id=958 data-nosnippet>958</a>    ///             .max_inner_size(800.0, 600.0)
+<a href=#959 id=959 data-nosnippet>959</a>    ///             .resizable(false)
+<a href=#960 id=960 data-nosnippet>960</a>    ///             .decorations(false)
+<a href=#961 id=961 data-nosnippet>961</a>    ///             .always_on_top(true)
+<a href=#962 id=962 data-nosnippet>962</a>    ///             .skip_taskbar(true)
+<a href=#963 id=963 data-nosnippet>963</a>    ///     })
+<a href=#964 id=964 data-nosnippet>964</a>    ///     .build()?;
+<a href=#965 id=965 data-nosnippet>965</a>    /// # Ok(())
+<a href=#966 id=966 data-nosnippet>966</a>    /// # }
+<a href=#967 id=967 data-nosnippet>967</a>    /// ```
+<a href=#968 id=968 data-nosnippet>968</a>    </span><span class="kw">pub fn </span>with_window&lt;F&gt;(<span class="kw-2">mut </span><span class="self">self</span>, f: F) -&gt; <span class="self">Self
+<a href=#969 id=969 data-nosnippet>969</a>    </span><span class="kw">where
+<a href=#970 id=970 data-nosnippet>970</a>        </span>F: FnOnce(
+<a href=#971 id=971 data-nosnippet>971</a>                WebviewWindowBuilder&lt;<span class="lifetime">'a</span>, R, AppHandle&lt;R&gt;&gt;,
+<a href=#972 id=972 data-nosnippet>972</a>            ) -&gt; WebviewWindowBuilder&lt;<span class="lifetime">'a</span>, R, AppHandle&lt;R&gt;&gt;
+<a href=#973 id=973 data-nosnippet>973</a>            + <span class="lifetime">'static</span>,
+<a href=#974 id=974 data-nosnippet>974</a>    {
+<a href=#975 id=975 data-nosnippet>975</a>        <span class="self">self</span>.window_fn = <span class="prelude-val">Some</span>(Box::new(f) <span class="kw">as </span>WindowConfigFn&lt;<span class="lifetime">'a</span>, R&gt;);
+<a href=#976 id=976 data-nosnippet>976</a>        <span class="self">self
+<a href=#977 id=977 data-nosnippet>977</a>    </span>}
+<a href=#978 id=978 data-nosnippet>978</a>
+<a href=#979 id=979 data-nosnippet>979</a>    <span class="doccomment">/// Build the panel
+<a href=#980 id=980 data-nosnippet>980</a>    ///
+<a href=#981 id=981 data-nosnippet>981</a>    /// Creates a Tauri window using the configured properties, converts it to
+<a href=#982 id=982 data-nosnippet>982</a>    /// an NSPanel, and applies all panel-specific settings.
+<a href=#983 id=983 data-nosnippet>983</a>    </span><span class="kw">pub fn </span>build(<span class="self">self</span>) -&gt; tauri::Result&lt;Arc&lt;<span class="kw">dyn </span>Panel&lt;R&gt;&gt;&gt; {
+<a href=#984 id=984 data-nosnippet>984</a>        <span class="comment">// Handle no_activate option by temporarily changing activation policy
+<a href=#985 id=985 data-nosnippet>985</a>        </span><span class="kw">let </span>original_policy = <span class="kw">if </span><span class="self">self</span>.panel_config.no_activate.unwrap_or(<span class="bool-val">false</span>) {
+<a href=#986 id=986 data-nosnippet>986</a>            MainThreadMarker::new().map(|mtm| {
+<a href=#987 id=987 data-nosnippet>987</a>                <span class="kw">let </span>app = NSApplication::sharedApplication(mtm);
+<a href=#988 id=988 data-nosnippet>988</a>                <span class="kw">let </span>current_policy = app.activationPolicy();
+<a href=#989 id=989 data-nosnippet>989</a>                <span class="kw">let </span>_success = app.setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
+<a href=#990 id=990 data-nosnippet>990</a>                current_policy
+<a href=#991 id=991 data-nosnippet>991</a>            })
+<a href=#992 id=992 data-nosnippet>992</a>        } <span class="kw">else </span>{
+<a href=#993 id=993 data-nosnippet>993</a>            <span class="prelude-val">None
+<a href=#994 id=994 data-nosnippet>994</a>        </span>};
+<a href=#995 id=995 data-nosnippet>995</a>
+<a href=#996 id=996 data-nosnippet>996</a>        <span class="comment">// Create a window first
+<a href=#997 id=997 data-nosnippet>997</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>window_builder = WebviewWindowBuilder::new(
+<a href=#998 id=998 data-nosnippet>998</a>            <span class="self">self</span>.handle,
+<a href=#999 id=999 data-nosnippet>999</a>            <span class="kw-2">&amp;</span><span class="self">self</span>.label,
+<a href=#1000 id=1000 data-nosnippet>1000</a>            <span class="self">self</span>.url.unwrap_or(WebviewUrl::App(<span class="string">"index.html"</span>.into())),
+<a href=#1001 id=1001 data-nosnippet>1001</a>        );
+<a href=#1002 id=1002 data-nosnippet>1002</a>
+<a href=#1003 id=1003 data-nosnippet>1003</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(title) = <span class="self">self</span>.title {
+<a href=#1004 id=1004 data-nosnippet>1004</a>            window_builder = window_builder.title(title);
+<a href=#1005 id=1005 data-nosnippet>1005</a>        }
+<a href=#1006 id=1006 data-nosnippet>1006</a>
+<a href=#1007 id=1007 data-nosnippet>1007</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(position) = <span class="self">self</span>.position {
+<a href=#1008 id=1008 data-nosnippet>1008</a>            <span class="kw">match </span>position {
+<a href=#1009 id=1009 data-nosnippet>1009</a>                Position::Physical(pos) =&gt; {
+<a href=#1010 id=1010 data-nosnippet>1010</a>                    window_builder = window_builder.position(pos.x <span class="kw">as </span>f64, pos.y <span class="kw">as </span>f64);
+<a href=#1011 id=1011 data-nosnippet>1011</a>                }
+<a href=#1012 id=1012 data-nosnippet>1012</a>                Position::Logical(pos) =&gt; {
+<a href=#1013 id=1013 data-nosnippet>1013</a>                    window_builder = window_builder.position(pos.x, pos.y);
+<a href=#1014 id=1014 data-nosnippet>1014</a>                }
+<a href=#1015 id=1015 data-nosnippet>1015</a>            }
+<a href=#1016 id=1016 data-nosnippet>1016</a>        }
+<a href=#1017 id=1017 data-nosnippet>1017</a>
+<a href=#1018 id=1018 data-nosnippet>1018</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(size) = <span class="self">self</span>.panel_config.content_size.or(<span class="self">self</span>.size) {
+<a href=#1019 id=1019 data-nosnippet>1019</a>            <span class="kw">match </span>size {
+<a href=#1020 id=1020 data-nosnippet>1020</a>                Size::Physical(s) =&gt; {
+<a href=#1021 id=1021 data-nosnippet>1021</a>                    window_builder = window_builder.inner_size(s.width <span class="kw">as </span>f64, s.height <span class="kw">as </span>f64);
+<a href=#1022 id=1022 data-nosnippet>1022</a>                }
+<a href=#1023 id=1023 data-nosnippet>1023</a>                Size::Logical(s) =&gt; {
+<a href=#1024 id=1024 data-nosnippet>1024</a>                    window_builder = window_builder.inner_size(s.width, s.height);
+<a href=#1025 id=1025 data-nosnippet>1025</a>                }
+<a href=#1026 id=1026 data-nosnippet>1026</a>            }
+<a href=#1027 id=1027 data-nosnippet>1027</a>        }
+<a href=#1028 id=1028 data-nosnippet>1028</a>
+<a href=#1029 id=1029 data-nosnippet>1029</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(resizable) = <span class="self">self</span>.resizable {
+<a href=#1030 id=1030 data-nosnippet>1030</a>            window_builder = window_builder.resizable(resizable);
+<a href=#1031 id=1031 data-nosnippet>1031</a>        }
+<a href=#1032 id=1032 data-nosnippet>1032</a>
+<a href=#1033 id=1033 data-nosnippet>1033</a>        <span class="comment">// Apply custom configuration if provided
+<a href=#1034 id=1034 data-nosnippet>1034</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(window_fn) = <span class="self">self</span>.window_fn {
+<a href=#1035 id=1035 data-nosnippet>1035</a>            window_builder = window_fn(window_builder);
+<a href=#1036 id=1036 data-nosnippet>1036</a>        }
+<a href=#1037 id=1037 data-nosnippet>1037</a>
+<a href=#1038 id=1038 data-nosnippet>1038</a>        <span class="comment">// Build the window while the temporary activation policy is in effect.
+<a href=#1039 id=1039 data-nosnippet>1039</a>        </span><span class="kw">let </span>window = window_builder.build();
+<a href=#1040 id=1040 data-nosnippet>1040</a>
+<a href=#1041 id=1041 data-nosnippet>1041</a>        <span class="comment">// The temporary policy is only needed while Tauri creates the native window. Restore it
+<a href=#1042 id=1042 data-nosnippet>1042</a>        // before applying fallible panel configuration so errors cannot leave the app prohibited.
+<a href=#1043 id=1043 data-nosnippet>1043</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(policy) = original_policy {
+<a href=#1044 id=1044 data-nosnippet>1044</a>            <span class="kw">if let </span><span class="prelude-val">Some</span>(mtm) = MainThreadMarker::new() {
+<a href=#1045 id=1045 data-nosnippet>1045</a>                <span class="kw">let </span>app = NSApplication::sharedApplication(mtm);
+<a href=#1046 id=1046 data-nosnippet>1046</a>                <span class="kw">let </span>_success = app.setActivationPolicy(policy);
+<a href=#1047 id=1047 data-nosnippet>1047</a>            }
+<a href=#1048 id=1048 data-nosnippet>1048</a>        }
 <a href=#1049 id=1049 data-nosnippet>1049</a>
-<a href=#1050 id=1050 data-nosnippet>1050</a>        <span class="comment">// Convert to panel
-<a href=#1051 id=1051 data-nosnippet>1051</a>        </span><span class="kw">let </span>panel = window.to_panel::&lt;T&gt;().unwrap();
-<a href=#1052 id=1052 data-nosnippet>1052</a>
-<a href=#1053 id=1053 data-nosnippet>1053</a>        <span class="comment">// Apply panel configuration using the Panel trait methods
-<a href=#1054 id=1054 data-nosnippet>1054</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(floating) = <span class="self">self</span>.panel_config.floating {
-<a href=#1055 id=1055 data-nosnippet>1055</a>            panel.set_floating_panel(floating);
-<a href=#1056 id=1056 data-nosnippet>1056</a>        }
-<a href=#1057 id=1057 data-nosnippet>1057</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(level) = <span class="self">self</span>.panel_config.level {
-<a href=#1058 id=1058 data-nosnippet>1058</a>            panel.set_level(level.value());
-<a href=#1059 id=1059 data-nosnippet>1059</a>        }
-<a href=#1060 id=1060 data-nosnippet>1060</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(has_shadow) = <span class="self">self</span>.panel_config.has_shadow {
-<a href=#1061 id=1061 data-nosnippet>1061</a>            panel.set_has_shadow(has_shadow);
-<a href=#1062 id=1062 data-nosnippet>1062</a>        }
-<a href=#1063 id=1063 data-nosnippet>1063</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(opaque) = <span class="self">self</span>.panel_config.opaque {
-<a href=#1064 id=1064 data-nosnippet>1064</a>            panel.set_opaque(opaque);
-<a href=#1065 id=1065 data-nosnippet>1065</a>        }
-<a href=#1066 id=1066 data-nosnippet>1066</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(alpha_value) = <span class="self">self</span>.panel_config.alpha_value {
-<a href=#1067 id=1067 data-nosnippet>1067</a>            panel.set_alpha_value(alpha_value);
-<a href=#1068 id=1068 data-nosnippet>1068</a>        }
-<a href=#1069 id=1069 data-nosnippet>1069</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(hides) = <span class="self">self</span>.panel_config.hides_on_deactivate {
-<a href=#1070 id=1070 data-nosnippet>1070</a>            panel.set_hides_on_deactivate(hides);
-<a href=#1071 id=1071 data-nosnippet>1071</a>        }
-<a href=#1072 id=1072 data-nosnippet>1072</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.becomes_key_only_if_needed {
-<a href=#1073 id=1073 data-nosnippet>1073</a>            panel.set_becomes_key_only_if_needed(value);
-<a href=#1074 id=1074 data-nosnippet>1074</a>        }
-<a href=#1075 id=1075 data-nosnippet>1075</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.accepts_mouse_moved_events {
-<a href=#1076 id=1076 data-nosnippet>1076</a>            panel.set_accepts_mouse_moved_events(value);
-<a href=#1077 id=1077 data-nosnippet>1077</a>        }
-<a href=#1078 id=1078 data-nosnippet>1078</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.ignores_mouse_events {
-<a href=#1079 id=1079 data-nosnippet>1079</a>            panel.set_ignores_mouse_events(value);
-<a href=#1080 id=1080 data-nosnippet>1080</a>        }
-<a href=#1081 id=1081 data-nosnippet>1081</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.movable_by_window_background {
-<a href=#1082 id=1082 data-nosnippet>1082</a>            panel.set_movable_by_window_background(value);
-<a href=#1083 id=1083 data-nosnippet>1083</a>        }
-<a href=#1084 id=1084 data-nosnippet>1084</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.released_when_closed {
-<a href=#1085 id=1085 data-nosnippet>1085</a>            panel.set_released_when_closed(value);
-<a href=#1086 id=1086 data-nosnippet>1086</a>        }
-<a href=#1087 id=1087 data-nosnippet>1087</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.works_when_modal {
-<a href=#1088 id=1088 data-nosnippet>1088</a>            panel.set_works_when_modal(value);
-<a href=#1089 id=1089 data-nosnippet>1089</a>        }
-<a href=#1090 id=1090 data-nosnippet>1090</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(style_mask) = <span class="self">self</span>.panel_config.style_mask {
-<a href=#1091 id=1091 data-nosnippet>1091</a>            <span class="kw">let </span>result = <span class="kw">match </span>style_mask {
-<a href=#1092 id=1092 data-nosnippet>1092</a>                StyleMaskConfig::Replace(style_mask) =&gt; panel.set_style_mask(style_mask.<span class="number">0</span>),
-<a href=#1093 id=1093 data-nosnippet>1093</a>                StyleMaskConfig::Add(style_mask) =&gt; panel.add_style_mask(style_mask.<span class="number">0</span>),
-<a href=#1094 id=1094 data-nosnippet>1094</a>            };
-<a href=#1095 id=1095 data-nosnippet>1095</a>
-<a href=#1096 id=1096 data-nosnippet>1096</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error) = result {
-<a href=#1097 id=1097 data-nosnippet>1097</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = panel.to_window() {
-<a href=#1098 id=1098 data-nosnippet>1098</a>                    <span class="kw">let _ </span>= window.close();
-<a href=#1099 id=1099 data-nosnippet>1099</a>                }
-<a href=#1100 id=1100 data-nosnippet>1100</a>
-<a href=#1101 id=1101 data-nosnippet>1101</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(tauri::Error::Anyhow(error.into()));
-<a href=#1102 id=1102 data-nosnippet>1102</a>            }
-<a href=#1103 id=1103 data-nosnippet>1103</a>        }
-<a href=#1104 id=1104 data-nosnippet>1104</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(behavior) = <span class="self">self</span>.panel_config.collection_behavior {
-<a href=#1105 id=1105 data-nosnippet>1105</a>            panel.set_collection_behavior(behavior.<span class="number">0</span>);
-<a href=#1106 id=1106 data-nosnippet>1106</a>        }
-<a href=#1107 id=1107 data-nosnippet>1107</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(radius) = <span class="self">self</span>.panel_config.corner_radius {
-<a href=#1108 id=1108 data-nosnippet>1108</a>            panel.set_corner_radius(radius);
-<a href=#1109 id=1109 data-nosnippet>1109</a>        }
-<a href=#1110 id=1110 data-nosnippet>1110</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(transparent) = <span class="self">self</span>.panel_config.transparent {
-<a href=#1111 id=1111 data-nosnippet>1111</a>            panel.set_transparent(transparent);
-<a href=#1112 id=1112 data-nosnippet>1112</a>        }
-<a href=#1113 id=1113 data-nosnippet>1113</a>
-<a href=#1114 id=1114 data-nosnippet>1114</a>        <span class="comment">// Apply size constraints after the final style mask so they describe
-<a href=#1115 id=1115 data-nosnippet>1115</a>        // the panel's final content area rather than its temporary window frame.
-<a href=#1116 id=1116 data-nosnippet>1116</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(min_size) = <span class="self">self</span>.min_size {
-<a href=#1117 id=1117 data-nosnippet>1117</a>            window.set_min_size(<span class="prelude-val">Some</span>(min_size))<span class="question-mark">?</span>;
-<a href=#1118 id=1118 data-nosnippet>1118</a>        }
-<a href=#1119 id=1119 data-nosnippet>1119</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(max_size) = <span class="self">self</span>.max_size {
-<a href=#1120 id=1120 data-nosnippet>1120</a>            window.set_max_size(<span class="prelude-val">Some</span>(max_size))<span class="question-mark">?</span>;
-<a href=#1121 id=1121 data-nosnippet>1121</a>        }
-<a href=#1122 id=1122 data-nosnippet>1122</a>        <span class="self">self</span>.resize_direction.apply(panel.as_panel());
-<a href=#1123 id=1123 data-nosnippet>1123</a>
-<a href=#1124 id=1124 data-nosnippet>1124</a>        <span class="prelude-val">Ok</span>(panel)
-<a href=#1125 id=1125 data-nosnippet>1125</a>    }
-<a href=#1126 id=1126 data-nosnippet>1126</a>}
-<a href=#1127 id=1127 data-nosnippet>1127</a>
-<a href=#1128 id=1128 data-nosnippet>1128</a><span class="attr">#[cfg(test)]
-<a href=#1129 id=1129 data-nosnippet>1129</a></span><span class="kw">mod </span>tests {
-<a href=#1130 id=1130 data-nosnippet>1130</a>    <span class="kw">use super</span>::{resize_constraints, ResizeDirection};
-<a href=#1131 id=1131 data-nosnippet>1131</a>    <span class="kw">use </span>objc2_foundation::NSSize;
-<a href=#1132 id=1132 data-nosnippet>1132</a>
-<a href=#1133 id=1133 data-nosnippet>1133</a>    <span class="attr">#[test]
-<a href=#1134 id=1134 data-nosnippet>1134</a>    </span><span class="kw">fn </span>horizontal_resize_fixes_only_the_height() {
-<a href=#1135 id=1135 data-nosnippet>1135</a>        <span class="kw">let </span>(min_size, max_size) = resize_constraints(
-<a href=#1136 id=1136 data-nosnippet>1136</a>            ResizeDirection::Horizontal,
-<a href=#1137 id=1137 data-nosnippet>1137</a>            NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>),
-<a href=#1138 id=1138 data-nosnippet>1138</a>            NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>),
-<a href=#1139 id=1139 data-nosnippet>1139</a>            NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>),
-<a href=#1140 id=1140 data-nosnippet>1140</a>        );
-<a href=#1141 id=1141 data-nosnippet>1141</a>
-<a href=#1142 id=1142 data-nosnippet>1142</a>        <span class="macro">assert_eq!</span>(min_size, NSSize::new(<span class="number">200.0</span>, <span class="number">300.0</span>));
-<a href=#1143 id=1143 data-nosnippet>1143</a>        <span class="macro">assert_eq!</span>(max_size, NSSize::new(<span class="number">800.0</span>, <span class="number">300.0</span>));
-<a href=#1144 id=1144 data-nosnippet>1144</a>    }
-<a href=#1145 id=1145 data-nosnippet>1145</a>
-<a href=#1146 id=1146 data-nosnippet>1146</a>    <span class="attr">#[test]
-<a href=#1147 id=1147 data-nosnippet>1147</a>    </span><span class="kw">fn </span>vertical_resize_fixes_only_the_width() {
-<a href=#1148 id=1148 data-nosnippet>1148</a>        <span class="kw">let </span>(min_size, max_size) = resize_constraints(
-<a href=#1149 id=1149 data-nosnippet>1149</a>            ResizeDirection::Vertical,
-<a href=#1150 id=1150 data-nosnippet>1150</a>            NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>),
-<a href=#1151 id=1151 data-nosnippet>1151</a>            NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>),
-<a href=#1152 id=1152 data-nosnippet>1152</a>            NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>),
-<a href=#1153 id=1153 data-nosnippet>1153</a>        );
-<a href=#1154 id=1154 data-nosnippet>1154</a>
-<a href=#1155 id=1155 data-nosnippet>1155</a>        <span class="macro">assert_eq!</span>(min_size, NSSize::new(<span class="number">500.0</span>, <span class="number">100.0</span>));
-<a href=#1156 id=1156 data-nosnippet>1156</a>        <span class="macro">assert_eq!</span>(max_size, NSSize::new(<span class="number">500.0</span>, <span class="number">600.0</span>));
-<a href=#1157 id=1157 data-nosnippet>1157</a>    }
-<a href=#1158 id=1158 data-nosnippet>1158</a>
-<a href=#1159 id=1159 data-nosnippet>1159</a>    <span class="attr">#[test]
-<a href=#1160 id=1160 data-nosnippet>1160</a>    </span><span class="kw">fn </span>both_resize_axes_preserve_existing_constraints() {
-<a href=#1161 id=1161 data-nosnippet>1161</a>        <span class="kw">let </span>min = NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>);
-<a href=#1162 id=1162 data-nosnippet>1162</a>        <span class="kw">let </span>max = NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>);
-<a href=#1163 id=1163 data-nosnippet>1163</a>
-<a href=#1164 id=1164 data-nosnippet>1164</a>        <span class="kw">let </span>constraints =
-<a href=#1165 id=1165 data-nosnippet>1165</a>            resize_constraints(ResizeDirection::Both, NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>), min, max);
-<a href=#1166 id=1166 data-nosnippet>1166</a>
-<a href=#1167 id=1167 data-nosnippet>1167</a>        <span class="macro">assert_eq!</span>(constraints, (min, max));
-<a href=#1168 id=1168 data-nosnippet>1168</a>    }
-<a href=#1169 id=1169 data-nosnippet>1169</a>}
+<a href=#1050 id=1050 data-nosnippet>1050</a>        <span class="kw">let </span>window = window<span class="question-mark">?</span>;
+<a href=#1051 id=1051 data-nosnippet>1051</a>
+<a href=#1052 id=1052 data-nosnippet>1052</a>        <span class="comment">// Convert to panel
+<a href=#1053 id=1053 data-nosnippet>1053</a>        </span><span class="kw">let </span>panel = window.to_panel::&lt;T&gt;().unwrap();
+<a href=#1054 id=1054 data-nosnippet>1054</a>
+<a href=#1055 id=1055 data-nosnippet>1055</a>        <span class="comment">// Apply panel configuration using the Panel trait methods
+<a href=#1056 id=1056 data-nosnippet>1056</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(floating) = <span class="self">self</span>.panel_config.floating {
+<a href=#1057 id=1057 data-nosnippet>1057</a>            panel.set_floating_panel(floating);
+<a href=#1058 id=1058 data-nosnippet>1058</a>        }
+<a href=#1059 id=1059 data-nosnippet>1059</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(level) = <span class="self">self</span>.panel_config.level {
+<a href=#1060 id=1060 data-nosnippet>1060</a>            panel.set_level(level.value());
+<a href=#1061 id=1061 data-nosnippet>1061</a>        }
+<a href=#1062 id=1062 data-nosnippet>1062</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(has_shadow) = <span class="self">self</span>.panel_config.has_shadow {
+<a href=#1063 id=1063 data-nosnippet>1063</a>            panel.set_has_shadow(has_shadow);
+<a href=#1064 id=1064 data-nosnippet>1064</a>        }
+<a href=#1065 id=1065 data-nosnippet>1065</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(opaque) = <span class="self">self</span>.panel_config.opaque {
+<a href=#1066 id=1066 data-nosnippet>1066</a>            panel.set_opaque(opaque);
+<a href=#1067 id=1067 data-nosnippet>1067</a>        }
+<a href=#1068 id=1068 data-nosnippet>1068</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(alpha_value) = <span class="self">self</span>.panel_config.alpha_value {
+<a href=#1069 id=1069 data-nosnippet>1069</a>            panel.set_alpha_value(alpha_value);
+<a href=#1070 id=1070 data-nosnippet>1070</a>        }
+<a href=#1071 id=1071 data-nosnippet>1071</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(hides) = <span class="self">self</span>.panel_config.hides_on_deactivate {
+<a href=#1072 id=1072 data-nosnippet>1072</a>            panel.set_hides_on_deactivate(hides);
+<a href=#1073 id=1073 data-nosnippet>1073</a>        }
+<a href=#1074 id=1074 data-nosnippet>1074</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.becomes_key_only_if_needed {
+<a href=#1075 id=1075 data-nosnippet>1075</a>            panel.set_becomes_key_only_if_needed(value);
+<a href=#1076 id=1076 data-nosnippet>1076</a>        }
+<a href=#1077 id=1077 data-nosnippet>1077</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.accepts_mouse_moved_events {
+<a href=#1078 id=1078 data-nosnippet>1078</a>            panel.set_accepts_mouse_moved_events(value);
+<a href=#1079 id=1079 data-nosnippet>1079</a>        }
+<a href=#1080 id=1080 data-nosnippet>1080</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.ignores_mouse_events {
+<a href=#1081 id=1081 data-nosnippet>1081</a>            panel.set_ignores_mouse_events(value);
+<a href=#1082 id=1082 data-nosnippet>1082</a>        }
+<a href=#1083 id=1083 data-nosnippet>1083</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.movable_by_window_background {
+<a href=#1084 id=1084 data-nosnippet>1084</a>            panel.set_movable_by_window_background(value);
+<a href=#1085 id=1085 data-nosnippet>1085</a>        }
+<a href=#1086 id=1086 data-nosnippet>1086</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.released_when_closed {
+<a href=#1087 id=1087 data-nosnippet>1087</a>            panel.set_released_when_closed(value);
+<a href=#1088 id=1088 data-nosnippet>1088</a>        }
+<a href=#1089 id=1089 data-nosnippet>1089</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(value) = <span class="self">self</span>.panel_config.works_when_modal {
+<a href=#1090 id=1090 data-nosnippet>1090</a>            panel.set_works_when_modal(value);
+<a href=#1091 id=1091 data-nosnippet>1091</a>        }
+<a href=#1092 id=1092 data-nosnippet>1092</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(style_mask) = <span class="self">self</span>.panel_config.style_mask {
+<a href=#1093 id=1093 data-nosnippet>1093</a>            <span class="kw">let </span>result = <span class="kw">match </span>style_mask {
+<a href=#1094 id=1094 data-nosnippet>1094</a>                StyleMaskConfig::Replace(style_mask) =&gt; panel.set_style_mask(style_mask.<span class="number">0</span>),
+<a href=#1095 id=1095 data-nosnippet>1095</a>                StyleMaskConfig::Add(style_mask) =&gt; panel.add_style_mask(style_mask.<span class="number">0</span>),
+<a href=#1096 id=1096 data-nosnippet>1096</a>            };
+<a href=#1097 id=1097 data-nosnippet>1097</a>
+<a href=#1098 id=1098 data-nosnippet>1098</a>            <span class="kw">if let </span><span class="prelude-val">Err</span>(error) = result {
+<a href=#1099 id=1099 data-nosnippet>1099</a>                <span class="kw">if let </span><span class="prelude-val">Some</span>(window) = panel.to_window() {
+<a href=#1100 id=1100 data-nosnippet>1100</a>                    <span class="kw">let _ </span>= window.close();
+<a href=#1101 id=1101 data-nosnippet>1101</a>                }
+<a href=#1102 id=1102 data-nosnippet>1102</a>
+<a href=#1103 id=1103 data-nosnippet>1103</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(tauri::Error::Anyhow(error.into()));
+<a href=#1104 id=1104 data-nosnippet>1104</a>            }
+<a href=#1105 id=1105 data-nosnippet>1105</a>        }
+<a href=#1106 id=1106 data-nosnippet>1106</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(behavior) = <span class="self">self</span>.panel_config.collection_behavior {
+<a href=#1107 id=1107 data-nosnippet>1107</a>            panel.set_collection_behavior(behavior.<span class="number">0</span>);
+<a href=#1108 id=1108 data-nosnippet>1108</a>        }
+<a href=#1109 id=1109 data-nosnippet>1109</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(radius) = <span class="self">self</span>.panel_config.corner_radius {
+<a href=#1110 id=1110 data-nosnippet>1110</a>            panel.set_corner_radius(radius);
+<a href=#1111 id=1111 data-nosnippet>1111</a>        }
+<a href=#1112 id=1112 data-nosnippet>1112</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(transparent) = <span class="self">self</span>.panel_config.transparent {
+<a href=#1113 id=1113 data-nosnippet>1113</a>            panel.set_transparent(transparent);
+<a href=#1114 id=1114 data-nosnippet>1114</a>        }
+<a href=#1115 id=1115 data-nosnippet>1115</a>
+<a href=#1116 id=1116 data-nosnippet>1116</a>        <span class="comment">// Apply size constraints after the final style mask so they describe
+<a href=#1117 id=1117 data-nosnippet>1117</a>        // the panel's final content area rather than its temporary window frame.
+<a href=#1118 id=1118 data-nosnippet>1118</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(min_size) = <span class="self">self</span>.min_size {
+<a href=#1119 id=1119 data-nosnippet>1119</a>            window.set_min_size(<span class="prelude-val">Some</span>(min_size))<span class="question-mark">?</span>;
+<a href=#1120 id=1120 data-nosnippet>1120</a>        }
+<a href=#1121 id=1121 data-nosnippet>1121</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(max_size) = <span class="self">self</span>.max_size {
+<a href=#1122 id=1122 data-nosnippet>1122</a>            window.set_max_size(<span class="prelude-val">Some</span>(max_size))<span class="question-mark">?</span>;
+<a href=#1123 id=1123 data-nosnippet>1123</a>        }
+<a href=#1124 id=1124 data-nosnippet>1124</a>        <span class="self">self</span>.resize_direction.apply(panel.as_panel());
+<a href=#1125 id=1125 data-nosnippet>1125</a>
+<a href=#1126 id=1126 data-nosnippet>1126</a>        <span class="prelude-val">Ok</span>(panel)
+<a href=#1127 id=1127 data-nosnippet>1127</a>    }
+<a href=#1128 id=1128 data-nosnippet>1128</a>}
+<a href=#1129 id=1129 data-nosnippet>1129</a>
+<a href=#1130 id=1130 data-nosnippet>1130</a><span class="attr">#[cfg(test)]
+<a href=#1131 id=1131 data-nosnippet>1131</a></span><span class="kw">mod </span>tests {
+<a href=#1132 id=1132 data-nosnippet>1132</a>    <span class="kw">use super</span>::{resize_constraints, ResizeDirection};
+<a href=#1133 id=1133 data-nosnippet>1133</a>    <span class="kw">use </span>objc2_foundation::NSSize;
+<a href=#1134 id=1134 data-nosnippet>1134</a>
+<a href=#1135 id=1135 data-nosnippet>1135</a>    <span class="attr">#[test]
+<a href=#1136 id=1136 data-nosnippet>1136</a>    </span><span class="kw">fn </span>horizontal_resize_fixes_only_the_height() {
+<a href=#1137 id=1137 data-nosnippet>1137</a>        <span class="kw">let </span>(min_size, max_size) = resize_constraints(
+<a href=#1138 id=1138 data-nosnippet>1138</a>            ResizeDirection::Horizontal,
+<a href=#1139 id=1139 data-nosnippet>1139</a>            NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>),
+<a href=#1140 id=1140 data-nosnippet>1140</a>            NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>),
+<a href=#1141 id=1141 data-nosnippet>1141</a>            NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>),
+<a href=#1142 id=1142 data-nosnippet>1142</a>        );
+<a href=#1143 id=1143 data-nosnippet>1143</a>
+<a href=#1144 id=1144 data-nosnippet>1144</a>        <span class="macro">assert_eq!</span>(min_size, NSSize::new(<span class="number">200.0</span>, <span class="number">300.0</span>));
+<a href=#1145 id=1145 data-nosnippet>1145</a>        <span class="macro">assert_eq!</span>(max_size, NSSize::new(<span class="number">800.0</span>, <span class="number">300.0</span>));
+<a href=#1146 id=1146 data-nosnippet>1146</a>    }
+<a href=#1147 id=1147 data-nosnippet>1147</a>
+<a href=#1148 id=1148 data-nosnippet>1148</a>    <span class="attr">#[test]
+<a href=#1149 id=1149 data-nosnippet>1149</a>    </span><span class="kw">fn </span>vertical_resize_fixes_only_the_width() {
+<a href=#1150 id=1150 data-nosnippet>1150</a>        <span class="kw">let </span>(min_size, max_size) = resize_constraints(
+<a href=#1151 id=1151 data-nosnippet>1151</a>            ResizeDirection::Vertical,
+<a href=#1152 id=1152 data-nosnippet>1152</a>            NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>),
+<a href=#1153 id=1153 data-nosnippet>1153</a>            NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>),
+<a href=#1154 id=1154 data-nosnippet>1154</a>            NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>),
+<a href=#1155 id=1155 data-nosnippet>1155</a>        );
+<a href=#1156 id=1156 data-nosnippet>1156</a>
+<a href=#1157 id=1157 data-nosnippet>1157</a>        <span class="macro">assert_eq!</span>(min_size, NSSize::new(<span class="number">500.0</span>, <span class="number">100.0</span>));
+<a href=#1158 id=1158 data-nosnippet>1158</a>        <span class="macro">assert_eq!</span>(max_size, NSSize::new(<span class="number">500.0</span>, <span class="number">600.0</span>));
+<a href=#1159 id=1159 data-nosnippet>1159</a>    }
+<a href=#1160 id=1160 data-nosnippet>1160</a>
+<a href=#1161 id=1161 data-nosnippet>1161</a>    <span class="attr">#[test]
+<a href=#1162 id=1162 data-nosnippet>1162</a>    </span><span class="kw">fn </span>both_resize_axes_preserve_existing_constraints() {
+<a href=#1163 id=1163 data-nosnippet>1163</a>        <span class="kw">let </span>min = NSSize::new(<span class="number">200.0</span>, <span class="number">100.0</span>);
+<a href=#1164 id=1164 data-nosnippet>1164</a>        <span class="kw">let </span>max = NSSize::new(<span class="number">800.0</span>, <span class="number">600.0</span>);
+<a href=#1165 id=1165 data-nosnippet>1165</a>
+<a href=#1166 id=1166 data-nosnippet>1166</a>        <span class="kw">let </span>constraints =
+<a href=#1167 id=1167 data-nosnippet>1167</a>            resize_constraints(ResizeDirection::Both, NSSize::new(<span class="number">500.0</span>, <span class="number">300.0</span>), min, max);
+<a href=#1168 id=1168 data-nosnippet>1168</a>
+<a href=#1169 id=1169 data-nosnippet>1169</a>        <span class="macro">assert_eq!</span>(constraints, (min, max));
+<a href=#1170 id=1170 data-nosnippet>1170</a>    }
+<a href=#1171 id=1171 data-nosnippet>1171</a>}
 </code></pre></div></section></main></body></html>
