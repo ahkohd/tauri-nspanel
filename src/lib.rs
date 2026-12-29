@@ -205,6 +205,13 @@ pub trait Panel<R: tauri::Runtime = tauri::Wry>: Send + Sync {
     ///
     /// AppKit may reject structural changes to a live window. Such Objective-C exceptions are
     /// caught and returned instead of crossing into Rust and aborting the process.
+    ///
+    /// Add or remove the title bar through [`PanelBuilder::style_mask`] (or
+    /// `WebviewWindowBuilder::decorations`) before conversion rather than on a live panel. On a
+    /// live panel, removing [`NSWindowStyleMask::Titled`](objc2_app_kit::NSWindowStyleMask::Titled)
+    /// returns an error when AppKit tears down title bar observers bound to the original window
+    /// class, and adding `Titled` binds new title bar observers to the panel class, which can
+    /// crash later when the window closes after [`Panel::to_window`].
     fn set_style_mask(
         &self,
         style_mask: objc2_app_kit::NSWindowStyleMask,
@@ -215,6 +222,11 @@ pub trait Panel<R: tauri::Runtime = tauri::Wry>: Send + Sync {
     /// Prefer this when enabling behavior such as
     /// [`NSWindowStyleMask::NonactivatingPanel`](objc2_app_kit::NSWindowStyleMask::NonactivatingPanel)
     /// without removing Tauri's existing structural window styles.
+    ///
+    /// Adding [`NSWindowStyleMask::Titled`](objc2_app_kit::NSWindowStyleMask::Titled) to a live
+    /// borderless panel binds AppKit's title bar observers to the panel class and can crash later
+    /// when the window closes after [`Panel::to_window`]; configure the title bar through
+    /// [`PanelBuilder`] instead.
     fn add_style_mask(
         &self,
         style_mask: objc2_app_kit::NSWindowStyleMask,

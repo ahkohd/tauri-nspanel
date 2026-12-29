@@ -522,6 +522,19 @@ impl From<objc2_app_kit::NSWindowStyleMask> for StyleMask {
     }
 }
 
+fn panel_only_style_mask() -> objc2_app_kit::NSWindowStyleMask {
+    objc2_app_kit::NSWindowStyleMask::UtilityWindow
+        | objc2_app_kit::NSWindowStyleMask::DocModalWindow
+        | objc2_app_kit::NSWindowStyleMask::NonactivatingPanel
+        | objc2_app_kit::NSWindowStyleMask::HUDWindow
+}
+
+fn window_style_mask(
+    style_mask: objc2_app_kit::NSWindowStyleMask,
+) -> objc2_app_kit::NSWindowStyleMask {
+    style_mask.difference(panel_only_style_mask())
+}
+
 #[derive(Default)]
 pub(crate) struct PanelConfig {
     pub floating: Option<bool>,
@@ -779,9 +792,17 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
 
     /// Replace the window style mask.
     ///
-    /// Style masks control the appearance and behavior of the window frame. AppKit may reject
-    /// structural changes to a live window; [`Self::build`] returns that error instead of aborting
-    /// the process. Prefer [`Self::add_style_mask`] when only enabling additional behavior.
+    /// Style masks control the appearance and behavior of the window frame. [`Self::build`]
+    /// applies the window-valid bits before converting the window to an `NSPanel`, and applies
+    /// panel-only flags after conversion. AppKit may still reject unsupported masks;
+    /// [`Self::build`] returns that error instead of aborting the process. Prefer
+    /// [`Self::add_style_mask`] when only enabling additional behavior.
+    ///
+    /// When the replacement mask adds or removes a separate title bar (changing the window frame
+    /// height after Tauri places the window), the content view keeps its size while the window's
+    /// top edge and center shift by the title bar height change. Configure matching window chrome
+    /// through [`Self::with_window`] (for example `decorations(false)`) when initial placement
+    /// with `position()` or `center()` matters.
     ///
     /// # Example
     /// ```no_run
@@ -793,7 +814,7 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
     /// }
     ///
     /// # fn create_panels(app: &AppHandle) -> tauri::Result<()> {
-    /// // Create the native window without decorations before applying the exact mask.
+    /// // Create the native window without decorations so initial placement uses the borderless frame.
     /// let _borderless = PanelBuilder::<_, StyledPanel>::new(app, "borderless")
     ///     .with_window(|window| window.decorations(false))
     ///     .style_mask(StyleMask::empty().nonactivating_panel())
@@ -1049,6 +1070,36 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
 
         let window = window?;
 
+        // Apply window-valid style mask bits before class conversion so AppKit creates or
+        // tears down title bar views while the window still has Tauri's original class.
+        let target_style_mask = if let Some(style_mask) = self.panel_config.style_mask {
+            let ns_window = window.ns_window().map_err(|error| {
+                let _ = window.destroy();
+                error
+            })?;
+            // SAFETY: `WebviewWindow::ns_window` returns the backing `NSWindow` pointer on macOS.
+            let ns_window = unsafe { &*(ns_window as *const objc2_app_kit::NSWindow) };
+            let current_mask = ns_window.styleMask();
+            let target_mask = match style_mask {
+                StyleMaskConfig::Replace(mask) => mask.0,
+                StyleMaskConfig::Add(mask) => current_mask | mask.0,
+            };
+            let target_window_mask = window_style_mask(target_mask);
+
+            if current_mask != target_window_mask {
+                if let Err(error) = crate::catch_style_mask_exception(|| {
+                    ns_window.setStyleMask(target_window_mask);
+                }) {
+                    let _ = window.destroy();
+                    return Err(tauri::Error::Anyhow(error.into()));
+                }
+            }
+
+            Some(target_mask)
+        } else {
+            None
+        };
+
         // Convert to panel
         let panel = window.to_panel::<T>().unwrap();
 
@@ -1089,15 +1140,10 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
         if let Some(value) = self.panel_config.works_when_modal {
             panel.set_works_when_modal(value);
         }
-        if let Some(style_mask) = self.panel_config.style_mask {
-            let result = match style_mask {
-                StyleMaskConfig::Replace(style_mask) => panel.set_style_mask(style_mask.0),
-                StyleMaskConfig::Add(style_mask) => panel.add_style_mask(style_mask.0),
-            };
-
-            if let Err(error) = result {
+        if let Some(style_mask) = target_style_mask {
+            if let Err(error) = panel.set_style_mask(style_mask) {
                 if let Some(window) = panel.to_window() {
-                    let _ = window.close();
+                    let _ = window.destroy();
                 }
 
                 return Err(tauri::Error::Anyhow(error.into()));
@@ -1129,8 +1175,31 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{resize_constraints, ResizeDirection};
+    use super::{resize_constraints, window_style_mask, ResizeDirection};
+    use objc2_app_kit::NSWindowStyleMask;
     use objc2_foundation::NSSize;
+
+    #[test]
+    fn window_style_mask_strips_panel_only_flags() {
+        let window_bits = NSWindowStyleMask::Titled
+            | NSWindowStyleMask::Closable
+            | NSWindowStyleMask::Miniaturizable
+            | NSWindowStyleMask::Resizable
+            | NSWindowStyleMask::FullSizeContentView;
+        let combined = window_bits
+            | NSWindowStyleMask::UtilityWindow
+            | NSWindowStyleMask::DocModalWindow
+            | NSWindowStyleMask::NonactivatingPanel
+            | NSWindowStyleMask::HUDWindow;
+
+        assert_eq!(window_style_mask(combined), window_bits);
+        assert_eq!(
+            window_style_mask(
+                NSWindowStyleMask::Borderless | NSWindowStyleMask::NonactivatingPanel
+            ),
+            NSWindowStyleMask::Borderless
+        );
+    }
 
     #[test]
     fn horizontal_resize_fixes_only_the_height() {
