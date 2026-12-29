@@ -770,6 +770,8 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
     }
 
     /// Set the content size (inner size excluding window decorations)
+    ///
+    /// Takes precedence over [`Self::size`] when both are set.
     pub fn content_size(mut self, size: Size) -> Self {
         self.panel_config.content_size = Some(size);
         self
@@ -1013,7 +1015,7 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
             }
         }
 
-        if let Some(size) = self.size {
+        if let Some(size) = self.panel_config.content_size.or(self.size) {
             match size {
                 Size::Physical(s) => {
                     window_builder = window_builder.inner_size(s.width as f64, s.height as f64);
