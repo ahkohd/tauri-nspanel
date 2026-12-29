@@ -106,13 +106,63 @@ fn install_window_level_method(class: &objc2::runtime::AnyClass) -> bool {
     }
 }
 
-/// Change a window's class while its content view is detached, returning the previous class.
+const STANDARD_WINDOW_BUTTONS: [objc2_app_kit::NSWindowButton; 3] = [
+    objc2_app_kit::NSWindowButton::CloseButton,
+    objc2_app_kit::NSWindowButton::MiniaturizeButton,
+    objc2_app_kit::NSWindowButton::ZoomButton,
+];
+
+fn detach_standard_window_button_subviews(
+    window: &objc2_app_kit::NSWindow,
+) -> Vec<(
+    objc2::rc::Retained<objc2_app_kit::NSButton>,
+    Vec<objc2::rc::Retained<objc2_app_kit::NSView>>,
+)> {
+    let mut detached = Vec::new();
+
+    for kind in STANDARD_WINDOW_BUTTONS {
+        let Some(button) = window.standardWindowButton(kind) else {
+            continue;
+        };
+
+        let subviews = button.subviews().to_vec();
+        if subviews.is_empty() {
+            continue;
+        }
+
+        for subview in &subviews {
+            subview.removeFromSuperview();
+        }
+
+        detached.push((button, subviews));
+    }
+
+    detached
+}
+
+fn reattach_standard_window_button_subviews(
+    detached: Vec<(
+        objc2::rc::Retained<objc2_app_kit::NSButton>,
+        Vec<objc2::rc::Retained<objc2_app_kit::NSView>>,
+    )>,
+) {
+    for (button, subviews) in detached {
+        for subview in subviews {
+            button.addSubview(&subview);
+        }
+    }
+}
+
+/// Change a window's class while detaching views that add and remove window KVO observers,
+/// returning the previous class.
 ///
-/// `WKWebView` observes its window with KVO, which works by swapping the window's class for a
-/// generated subclass. After that class is replaced, Foundation no longer finds the registrations,
-/// so it raises an exception when WebKit later stops observing, such as when a video enters
-/// fullscreen. Detaching the content view first lets WebKit remove its observers, and reattaching
-/// it registers them again.
+/// Foundation ties each KVO registration to the window's class at registration time, so removing
+/// an observer fails if the window currently has a different class. Observers AppKit adds during
+/// window init stay bound to the original class and unregister cleanly once `to_window()` restores
+/// it before `dealloc`. This helper detaches and reattaches two subtrees around `object_setClass`
+/// so their observers stay bound to the active class: the content view (`WKWebView`) and the
+/// subviews of the close, miniaturize, and zoom standard window buttons (AppKit's button hosting
+/// views, seen observing the window on macOS 27).
 #[doc(hidden)]
 pub fn set_window_class(
     window: &objc2_app_kit::NSWindow,
@@ -129,6 +179,7 @@ pub fn set_window_class(
                 .is_some_and(|content_view| view.isDescendantOf(content_view))
         });
 
+    let button_subviews = detach_standard_window_button_subviews(window);
     window.setContentView(None);
 
     // SAFETY: Callers only switch between Tauri's window class and an `NSPanel` subclass.
@@ -140,6 +191,7 @@ pub fn set_window_class(
     };
 
     window.setContentView(content_view.as_deref());
+    reattach_standard_window_button_subviews(button_subviews);
     if let Some(view) = first_responder {
         window.makeFirstResponder(Some(&view));
     }
