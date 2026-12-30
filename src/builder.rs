@@ -1,8 +1,11 @@
 use std::sync::Arc;
 
-use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSPanel};
+use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSPanel, NSScreen};
 use objc2_foundation::{MainThreadMarker, NSSize};
-use tauri::{AppHandle, Position, Runtime, Size, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    AppHandle, PhysicalPosition, PhysicalSize, Position, Runtime, Size, WebviewUrl,
+    WebviewWindowBuilder,
+};
 
 use crate::{FromWindow, Panel, WebviewWindowExt};
 
@@ -67,6 +70,47 @@ fn resize_constraints(
     }
 
     (min_size, max_size)
+}
+
+/// Returns the scale factor of the monitor containing `position`.
+///
+/// Monitors are given as their physical position, physical size and scale factor.
+fn scale_factor_at(
+    position: Position,
+    monitors: impl IntoIterator<Item = (PhysicalPosition<i32>, PhysicalSize<u32>, f64)>,
+) -> Option<f64> {
+    monitors
+        .into_iter()
+        .find(|(origin, size, scale_factor)| {
+            // Compare whole pixels, as tao does when it picks the screen.
+            let position = position.to_physical::<i32>(*scale_factor);
+
+            (origin.x..origin.x + size.width as i32).contains(&position.x)
+                && (origin.y..origin.y + size.height as i32).contains(&position.y)
+        })
+        .map(|(_, _, scale_factor)| scale_factor)
+}
+
+/// Returns the scale factor of the screen Tauri creates a window on: the one
+/// containing the requested position, or else the screen with keyboard focus.
+fn initial_scale_factor<R: Runtime>(handle: &AppHandle<R>, position: Option<Position>) -> f64 {
+    position
+        .and_then(|position| {
+            let monitors = handle.available_monitors().ok()?;
+            let monitors = monitors
+                .iter()
+                .map(|monitor| (*monitor.position(), *monitor.size(), monitor.scale_factor()));
+
+            scale_factor_at(position, monitors)
+        })
+        .or_else(|| {
+            // `NSScreen` is only available on the main thread. Elsewhere, fall
+            // through to the primary monitor.
+            let screen = NSScreen::mainScreen(MainThreadMarker::new()?)?;
+            Some(screen.backingScaleFactor())
+        })
+        .or_else(|| Some(handle.primary_monitor().ok()??.scale_factor()))
+        .unwrap_or(1.0)
 }
 
 /// Window level constants for NSPanel
@@ -643,12 +687,18 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
     }
 
     /// Set the window position
+    ///
+    /// Physical values use the scale factor of the display at this position, or else the
+    /// focused display. Placement done in [`Self::with_window`] is not seen.
     pub fn position(mut self, position: Position) -> Self {
         self.position = Some(position);
         self
     }
 
     /// Set the window size
+    ///
+    /// Physical values use the scale factor of the display at [`Self::position`], or else the
+    /// focused display. Placement done in [`Self::with_window`] is not seen.
     pub fn size(mut self, size: Size) -> Self {
         self.size = Some(size);
         self
@@ -785,6 +835,9 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
     /// Set the content size (inner size excluding window decorations)
     ///
     /// Takes precedence over [`Self::size`] when both are set.
+    ///
+    /// Physical values use the scale factor of the display at [`Self::position`], or else the
+    /// focused display. Placement done in [`Self::with_window`] is not seen.
     pub fn content_size(mut self, size: Size) -> Self {
         self.panel_config.content_size = Some(size);
         self
@@ -1025,26 +1078,28 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
             window_builder = window_builder.title(title);
         }
 
+        let size = self.panel_config.content_size.or(self.size);
+
+        // There is no window yet to ask for its scale factor, so physical values are converted
+        // with the scale factor of the screen the window will open on. Look the scale factor up
+        // after the activation policy change above, so the focused screen is read in the same
+        // state as when the window is created. Logical values ignore the scale factor.
+        let has_physical = matches!(self.position, Some(Position::Physical(_)))
+            || matches!(size, Some(Size::Physical(_)));
+        let scale_factor = if has_physical {
+            initial_scale_factor(self.handle, self.position)
+        } else {
+            1.0
+        };
+
         if let Some(position) = self.position {
-            match position {
-                Position::Physical(pos) => {
-                    window_builder = window_builder.position(pos.x as f64, pos.y as f64);
-                }
-                Position::Logical(pos) => {
-                    window_builder = window_builder.position(pos.x, pos.y);
-                }
-            }
+            let position = position.to_logical::<f64>(scale_factor);
+            window_builder = window_builder.position(position.x, position.y);
         }
 
-        if let Some(size) = self.panel_config.content_size.or(self.size) {
-            match size {
-                Size::Physical(s) => {
-                    window_builder = window_builder.inner_size(s.width as f64, s.height as f64);
-                }
-                Size::Logical(s) => {
-                    window_builder = window_builder.inner_size(s.width, s.height);
-                }
-            }
+        if let Some(size) = size {
+            let size = size.to_logical::<f64>(scale_factor);
+            window_builder = window_builder.inner_size(size.width, size.height);
         }
 
         if let Some(resizable) = self.resizable {
@@ -1175,9 +1230,10 @@ impl<'a, R: Runtime + 'a, T: FromWindow<R> + 'static> PanelBuilder<'a, R, T> {
 
 #[cfg(test)]
 mod tests {
-    use super::{resize_constraints, window_style_mask, ResizeDirection};
+    use super::{resize_constraints, scale_factor_at, window_style_mask, ResizeDirection};
     use objc2_app_kit::NSWindowStyleMask;
     use objc2_foundation::NSSize;
+    use tauri::{LogicalPosition, PhysicalPosition, PhysicalSize};
 
     #[test]
     fn window_style_mask_strips_panel_only_flags() {
@@ -1236,5 +1292,31 @@ mod tests {
             resize_constraints(ResizeDirection::Both, NSSize::new(500.0, 300.0), min, max);
 
         assert_eq!(constraints, (min, max));
+    }
+
+    #[test]
+    fn scale_factor_comes_from_the_monitor_at_the_position() {
+        // A 1512x982 pt display at 2x, with a 1920x1080 pt display at 1x on its left.
+        let monitors = [
+            (
+                PhysicalPosition::new(0, 0),
+                PhysicalSize::new(3024, 1964),
+                2.0,
+            ),
+            (
+                PhysicalPosition::new(-1920, 0),
+                PhysicalSize::new(1920, 1080),
+                1.0,
+            ),
+        ];
+        let at = |position| scale_factor_at(position, monitors);
+
+        assert_eq!(at(PhysicalPosition::new(200, 200).into()), Some(2.0));
+        assert_eq!(at(LogicalPosition::new(1500.0, 200.0).into()), Some(2.0));
+        assert_eq!(at(PhysicalPosition::new(-200, 200).into()), Some(1.0));
+        assert_eq!(at(LogicalPosition::new(-200.0, 200.0).into()), Some(1.0));
+        // Rounds to pixel 0 of the 2x display, although it is left of its edge.
+        assert_eq!(at(LogicalPosition::new(-0.2, 200.0).into()), Some(2.0));
+        assert_eq!(at(PhysicalPosition::new(5000, 200).into()), None);
     }
 }
