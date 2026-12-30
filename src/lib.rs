@@ -87,6 +87,8 @@ pub trait Panel<R: tauri::Runtime = tauri::Wry>: Send + Sync {
     /// Convert the panel back to a regular Tauri window.
     ///
     /// This restores Tauri-compatible native window ownership before returning the window.
+    /// Convert before the user starts editing a native text field, as detaching the content view
+    /// around the class change ends active editing in native text fields.
     fn to_window(&self) -> Option<tauri::WebviewWindow<R>>;
 
     /// Get a reference to the underlying NSPanel
@@ -246,7 +248,10 @@ pub trait Panel<R: tauri::Runtime = tauri::Wry>: Send + Sync {
 
 /// Trait for panels that can be created from a window
 pub trait FromWindow<R: Runtime>: Panel<R> + Sized {
-    /// Create panel from a Tauri window
+    /// Create panel from a Tauri window.
+    ///
+    /// Convert before the user starts editing a native text field; see
+    /// [`WebviewWindowExt::to_panel`].
     fn from_window(window: WebviewWindow<R>, label: String) -> tauri::Result<Self>;
 }
 
@@ -310,7 +315,10 @@ impl<R: Runtime, T: Manager<R>> ManagerExt<R> for T {
 }
 
 pub trait WebviewWindowExt<R: Runtime> {
-    /// Convert window to specific panel type
+    /// Convert window to specific panel type.
+    ///
+    /// Convert before the user starts editing a native text field, as detaching the content view
+    /// around the class change ends active editing in native text fields.
     fn to_panel<P: FromWindow<R> + 'static>(&self) -> tauri::Result<PanelHandle<R>>;
 }
 
