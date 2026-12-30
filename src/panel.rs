@@ -153,6 +153,22 @@ fn reattach_standard_window_button_subviews(
     }
 }
 
+fn is_generated_constraint(constraint: &objc2_app_kit::NSLayoutConstraint) -> bool {
+    use objc2_foundation::NSObjectProtocol;
+
+    const GENERATED: [&[u8]; 3] = [
+        b"NSAutoresizingMaskLayoutConstraint\0",
+        b"NSContentSizeLayoutConstraint\0",
+        b"NSIBPrototypingLayoutConstraint\0",
+    ];
+    GENERATED.iter().any(|name| {
+        std::ffi::CStr::from_bytes_with_nul(name)
+            .ok()
+            .and_then(objc2::runtime::AnyClass::get)
+            .is_some_and(|class| constraint.isKindOfClass(class))
+    })
+}
+
 /// Change a window's class while detaching views that add and remove window KVO observers,
 /// returning the previous class.
 ///
@@ -162,13 +178,20 @@ fn reattach_standard_window_button_subviews(
 /// it before `dealloc`. This helper detaches and reattaches two subtrees around `object_setClass`
 /// so their observers stay bound to the active class: the content view (`WKWebView`) and the
 /// subviews of the close, miniaturize, and zoom standard window buttons (AppKit's button hosting
-/// views, seen observing the window on macOS 27).
+/// views, seen observing the window on macOS 27). It restores `contentViewController` (preserving
+/// the window frame), deactivated explicit constraints on the content view's ancestors (such as
+/// `contentLayoutGuide` pins), `initialFirstResponder`, and `firstResponder` when still attached.
+/// A view that creates new window constraints whenever it changes window can end up with both the
+/// old and the new constraint active.
 #[doc(hidden)]
 pub fn set_window_class(
     window: &objc2_app_kit::NSWindow,
     class: &objc2::runtime::AnyClass,
 ) -> *const objc2::runtime::AnyClass {
     let content_view = window.contentView();
+    let content_view_controller = window.contentViewController();
+    let frame = content_view_controller.as_ref().map(|_| window.frame());
+    let initial_first_responder = window.initialFirstResponder();
     // Detaching the content view also resets the first responder.
     let first_responder = window
         .firstResponder()
@@ -179,8 +202,29 @@ pub fn set_window_class(
                 .is_some_and(|content_view| view.isDescendantOf(content_view))
         });
 
+    let mut constraints = Vec::new();
+    // SAFETY: `content_view` and its ancestors are alive in the window on the main thread.
+    let mut current = content_view
+        .as_ref()
+        .and_then(|view| unsafe { view.superview() });
+    while let Some(ancestor) = current {
+        constraints.extend(
+            ancestor
+                .constraints()
+                .iter()
+                .filter(|c| c.isActive() && !is_generated_constraint(c)),
+        );
+        // SAFETY: `ancestor` is alive in the window's view hierarchy on the main thread.
+        current = unsafe { ancestor.superview() };
+    }
+
     let button_subviews = detach_standard_window_button_subviews(window);
+    // Detach via `setContentView:` rather than removing `WKWebView` directly: AppKit clears
+    // `contentView.nextResponder` before `viewWillMoveToWindow:nil`, so WebKit's
+    // `clearAllEditCommands()` sees no undo manager and preserves web page undo history (and
+    // nested containers inside `contentView` stay whole).
     window.setContentView(None);
+    constraints.retain(|c| !c.isActive());
 
     // SAFETY: Callers only switch between Tauri's window class and an `NSPanel` subclass.
     let previous_class = unsafe {
@@ -190,10 +234,46 @@ pub fn set_window_class(
         )
     };
 
-    window.setContentView(content_view.as_deref());
+    if let Some(controller) = content_view_controller {
+        // Attach `content_view` and hold a detached responder while restoring
+        // `contentViewController` so AppKit does not tab-focus into `WKWebView`.
+        window.setContentView(content_view.as_deref());
+        // SAFETY: `set_window_class` runs on the main thread.
+        let mtm = unsafe { objc2_foundation::MainThreadMarker::new_unchecked() };
+        let neutral = objc2_app_kit::NSTextView::new(mtm);
+        window.setInitialFirstResponder(Some(&neutral));
+        window.makeFirstResponder(Some(&neutral));
+        window.setContentViewController(Some(&controller));
+        window.setInitialFirstResponder(None);
+        window.makeFirstResponder(None);
+    } else {
+        window.setContentView(content_view.as_deref());
+    }
     reattach_standard_window_button_subviews(button_subviews);
+    for constraint in &constraints {
+        let _ = objc2::exception::catch(std::panic::AssertUnwindSafe(|| {
+            constraint.setActive(true);
+        }));
+    }
+    if let Some(frame) = frame {
+        if window.frame() != frame {
+            window.setFrame_display(frame, false);
+        }
+    }
+    if let Some(view) = initial_first_responder {
+        if window
+            .initialFirstResponder()
+            .as_ref()
+            .map(objc2::rc::Retained::as_ptr)
+            != Some(objc2::rc::Retained::as_ptr(&view))
+        {
+            window.setInitialFirstResponder(Some(&view));
+        }
+    }
     if let Some(view) = first_responder {
-        window.makeFirstResponder(Some(&view));
+        if view.window().is_some() {
+            window.makeFirstResponder(Some(&view));
+        }
     }
 
     previous_class
