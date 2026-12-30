@@ -100,6 +100,7 @@ Check out the [examples](examples/) directory.
 Some projects using `tauri-nspanel`:
 
 - [Handy](https://github.com/cjpais/Handy) - Offline speech-to-text
+- [Onyx](https://github.com/onyx-dot-app/onyx) - Open-source AI platform
 - [BongoCat](https://github.com/ayangweb/BongoCat) - Cross-platform desktop pet
 - [Cap](https://github.com/CapSoftware/Cap) - Open-source screen recording
 - [screenpipe](https://github.com/screenpipe/screenpipe) - Local screen recording and AI context
